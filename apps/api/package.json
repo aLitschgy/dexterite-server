@@ -11,17 +11,20 @@
     "typecheck": "tsc -p tsconfig.json",
     "dev": "node --watch --conditions=@dexterite/source src/server.ts",
     "start": "node dist/server.js",
-    "migrate": "node --conditions=@dexterite/source src/cli/migrate.ts"
+    "migrate": "node --conditions=@dexterite/source src/cli/migrate.ts",
+    "import-reference": "node --conditions=@dexterite/source src/cli/import-reference.ts"
   },
   "dependencies": {
     "@dexterite/domain": "workspace:*",
     "fastify": "5.12.8",
     "kysely": "0.29.9",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "pg-copy-streams": "7.0.0"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "12.2.2",
     "@types/pg": "8.23.1",
+    "@types/pg-copy-streams": "1.2.5",
     "testcontainers": "12.2.2"
   }
 }

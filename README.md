@@ -53,6 +53,22 @@ pnpm --filter @dexterite/api migrate down   # revert the last one
 
 The server applies pending migrations at startup unless `DEXTERITE_MIGRATE_ON_START=false`.
 
+## Reference data
+
+Taxa, common names and credited datasets come from a reference bundle built by
+`dexterite-inference` (`uv run dexterite export bundle`, format described in its
+`docs/reference-bundle.md`):
+
+```sh
+pnpm --filter @dexterite/api import-reference /path/to/bundle/2026-12-03
+```
+
+The import checks the manifest, the SHA-256 and the header of every file, then runs in one
+transaction (about 10 s for 322,000 taxa): on any error the database is left unchanged. It can
+be re-run: unchanged rows are not rewritten. A taxon missing from a new bundle is deleted,
+unless observations refer to it: it then stays, inactive, with its names. Taxon ids and text
+embeddings are kept across imports. Each import is recorded in `reference_release`.
+
 ## Configuration
 
 | Variable              | Default   | Meaning                                                         |
