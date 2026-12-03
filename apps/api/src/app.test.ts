@@ -2,10 +2,20 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
+import { createDatabase } from './db/database.ts';
 
 describe('GET /api/health', async () => {
-  const app = await buildApp({ ...loadConfig({}), logLevel: 'silent' });
-  afterAll(() => app.close());
+  // The pool connects lazily: this route never touches the database.
+  const config = {
+    ...loadConfig({ DATABASE_URL: 'postgres://localhost/unused' }),
+    logLevel: 'silent',
+  };
+  const db = createDatabase(config.databaseUrl);
+  const app = await buildApp({ config, db });
+  afterAll(async () => {
+    await app.close();
+    await db.destroy();
+  });
 
   it('answers ok', async () => {
     const response = await app.inject({ method: 'GET', url: '/api/health' });

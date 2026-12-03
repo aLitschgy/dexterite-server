@@ -2,23 +2,40 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from './config.ts';
 
+const DATABASE_URL = 'postgres://dexterite@localhost/dexterite';
+
 describe('loadConfig', () => {
   it('applies defaults', () => {
-    expect(loadConfig({})).toEqual({
+    expect(loadConfig({ DATABASE_URL })).toEqual({
       host: '0.0.0.0',
       port: 3000,
       logLevel: 'info',
       languages: ['en', 'fr'],
+      databaseUrl: DATABASE_URL,
+      migrateOnStart: true,
     });
   });
 
   it('reads the environment', () => {
-    const config = loadConfig({ PORT: '8080', DEXTERITE_LANGUAGES: 'de' });
+    const config = loadConfig({
+      DATABASE_URL,
+      PORT: '8080',
+      DEXTERITE_LANGUAGES: 'de',
+      DEXTERITE_MIGRATE_ON_START: 'false',
+    });
     expect(config.port).toBe(8080);
     expect(config.languages).toEqual(['en', 'de']);
+    expect(config.migrateOnStart).toBe(false);
   });
 
-  it('rejects an invalid port', () => {
-    expect(() => loadConfig({ PORT: 'abc' })).toThrow(/PORT/);
+  it('rejects invalid values', () => {
+    expect(() => loadConfig({ DATABASE_URL, PORT: 'abc' })).toThrow(/PORT/);
+    expect(() => loadConfig({ DATABASE_URL, DEXTERITE_MIGRATE_ON_START: 'maybe' })).toThrow(
+      /DEXTERITE_MIGRATE_ON_START/,
+    );
+  });
+
+  it('requires a database URL', () => {
+    expect(() => loadConfig({})).toThrow(/DATABASE_URL/);
   });
 });

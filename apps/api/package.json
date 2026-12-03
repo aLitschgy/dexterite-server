@@ -2,7 +2,7 @@
   "name": "@dexterite/api",
   "version": "0.0.0",
   "private": true,
-  "description": "Dextérité HTTP API (Fastify)",
+  "description": "Dext\u00e9rit\u00e9 HTTP API (Fastify)",
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": "dist/server.js",
@@ -10,10 +10,18 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "dev": "node --watch --conditions=@dexterite/source src/server.ts",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "migrate": "node --conditions=@dexterite/source src/cli/migrate.ts"
   },
   "dependencies": {
     "@dexterite/domain": "workspace:*",
-    "fastify": "5.12.8"
+    "fastify": "5.12.8",
+    "kysely": "0.29.9",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.2",
+    "@types/pg": "8.23.1",
+    "testcontainers": "12.2.2"
   }
 }

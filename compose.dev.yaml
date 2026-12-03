@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Development database only. Production deployment lives in the dexterite-deploy repository.
+# DATABASE_URL=postgres://dexterite:dexterite@localhost:5432/dexterite (port: DEXTERITE_DB_PORT)
+services:
+  db:
+    build: docker/db
+    image: dexterite-db:dev
+    environment:
+      POSTGRES_USER: dexterite
+      POSTGRES_PASSWORD: dexterite
+      POSTGRES_DB: dexterite
+    ports:
+      - '127.0.0.1:${DEXTERITE_DB_PORT:-5432}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dexterite -d dexterite']
+      interval: 2s
+      retries: 30
+
+volumes:
+  db-data:

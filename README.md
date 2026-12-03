@@ -22,18 +22,36 @@ Node 24 and pnpm 12 (installed directly, not through corepack).
 
 ```sh
 pnpm install
+docker compose -f compose.dev.yaml up -d --wait   # PostgreSQL + PostGIS + pgvector on :5432
+export DATABASE_URL=postgres://dexterite:dexterite@localhost:5432/dexterite
 pnpm --filter @dexterite/api dev   # API on http://localhost:3000, runs the TypeScript sources
 pnpm --filter @dexterite/web dev   # webapp on http://localhost:5173, proxies /api to the API
 
-pnpm test          # Vitest
+pnpm test          # Vitest; the database tests start PostgreSQL with Testcontainers (Docker)
 pnpm lint          # ESLint + Prettier check
 pnpm typecheck
 pnpm check:spdx    # every source file starts with an SPDX header
 pnpm build
 ```
 
+Set `DEXTERITE_DB_PORT` to publish the development database on another port.
+
 Workspace packages export their TypeScript sources under the `@dexterite/source` condition, used
 by the dev server, Vite and Vitest; builds use the compiled `dist/` output.
+
+## Database
+
+PostgreSQL 18 with PostGIS and pgvector: the image is built from [`docker/db`](docker/db).
+Migrations live in `apps/api/src/db/migrations/` (one file per migration, listed in `index.ts`,
+never renamed once released) and the Kysely table types in `apps/api/src/db/schema.ts`; a test
+checks that both describe the same columns.
+
+```sh
+pnpm --filter @dexterite/api migrate        # apply pending migrations
+pnpm --filter @dexterite/api migrate down   # revert the last one
+```
+
+The server applies pending migrations at startup unless `DEXTERITE_MIGRATE_ON_START=false`.
 
 ## Configuration
 
