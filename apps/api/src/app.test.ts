@@ -31,9 +31,4 @@ describe('app without a database', async () => {
       message: 'Route GET /api/v1/nothing not found',
     });
   });
-
-  it('describes the instance', async () => {
-    const response = await app.inject({ method: 'GET', url: '/api/v1/instance' });
-    expect(response.json()).toEqual({ languages: ['en', 'fr'], signup: 'open' });
-  });
 });

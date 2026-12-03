@@ -2,6 +2,7 @@
 import { ApiErrorSchema } from '@dexterite/domain';
 import type { Config } from '../config.ts';
 import type { AccountService } from '../services/accounts.ts';
+import type { AdminService } from '../services/admin.ts';
 import type { ObservationService } from '../services/observations.ts';
 import type { TaxonService } from '../services/taxa.ts';
 
@@ -9,6 +10,7 @@ import type { TaxonService } from '../services/taxa.ts';
 export interface RouteContext {
   config: Config;
   accounts: AccountService;
+  admin: AdminService;
   observations: ObservationService;
   taxa: TaxonService;
 }

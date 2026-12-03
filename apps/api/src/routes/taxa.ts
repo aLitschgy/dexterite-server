@@ -15,7 +15,7 @@ import { errorResponses, type RouteContext } from './context.ts';
 /** Public routes: the reference data and the instance. */
 export const taxonRoutes: FastifyPluginCallbackTypebox<RouteContext> = (
   app,
-  { config, taxa },
+  { config, accounts, taxa },
   done,
 ) => {
   app.get(
@@ -71,11 +71,14 @@ export const taxonRoutes: FastifyPluginCallbackTypebox<RouteContext> = (
     {
       schema: {
         tags: ['instance'],
-        summary: 'Languages and sign-up mode of this instance',
+        summary: 'Languages of this instance, and whether it still needs its first account',
         response: { 200: InstanceSchema },
       },
     },
-    () => ({ languages: [...config.languages], signup: config.signup }),
+    async () => ({
+      languages: [...config.languages],
+      setupRequired: await accounts.setupRequired(),
+    }),
   );
   done();
 };

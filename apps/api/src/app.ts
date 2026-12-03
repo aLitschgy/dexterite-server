@@ -9,12 +9,14 @@ import { HttpError, registerErrorHandling } from './http/errors.ts';
 import { registerSharedSchemas } from './http/schemas.ts';
 import { registerSessions, SESSION_COOKIE } from './http/session.ts';
 import { accountRoutes } from './routes/account.ts';
+import { adminRoutes } from './routes/admin.ts';
 import { authRoutes } from './routes/auth.ts';
 import type { RouteContext } from './routes/context.ts';
 import { healthRoutes } from './routes/health.ts';
 import { observationRoutes } from './routes/observations.ts';
 import { taxonRoutes } from './routes/taxa.ts';
 import { AccountService } from './services/accounts.ts';
+import { AdminService } from './services/admin.ts';
 import { ObservationService } from './services/observations.ts';
 import { TaxonService } from './services/taxa.ts';
 
@@ -47,7 +49,8 @@ export async function buildApp({ config, db }: AppDependencies): Promise<Fastify
       openapi: '3.1.0',
       info: {
         title: 'Dextérité API',
-        description: 'Accounts, species search, observations and dex of a Dextérité instance.',
+        description:
+          'Accounts, invitations, species search, observations and dex of a Dextérité instance.',
         version: '0.0.0',
         license: { name: 'AGPL-3.0-only', identifier: 'AGPL-3.0-only' },
       },
@@ -67,6 +70,7 @@ export async function buildApp({ config, db }: AppDependencies): Promise<Fastify
   const context: RouteContext = {
     config,
     accounts: new AccountService(db, config),
+    admin: new AdminService(db),
     observations: new ObservationService(db),
     taxa: new TaxonService(db),
   };
@@ -79,6 +83,7 @@ export async function buildApp({ config, db }: AppDependencies): Promise<Fastify
       await api.register(accountRoutes, context);
       await api.register(taxonRoutes, context);
       await api.register(observationRoutes, context);
+      await api.register(adminRoutes, context);
     },
     { prefix: API_PREFIX },
   );

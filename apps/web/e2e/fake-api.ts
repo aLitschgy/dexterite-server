@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // An in-memory Dextérité API for the end-to-end tests, answered from page.route().
+// Types only: the e2e tests run without building the domain package.
 import type {
+  AdminUser,
   Dex,
   Instance,
+  Invitation,
+  InvitationInput,
   Observation,
   ObservationInput,
+  Role,
   TaxonDetail,
   TaxonSummary,
   User,
@@ -47,6 +52,10 @@ export const TAXA: TaxonSummary[] = [
 export interface FakeApiOptions {
   /** Start with a session. */
   signedIn?: boolean;
+  /** Role of the signed-in user. */
+  role?: Role;
+  /** A new instance, without any account. */
+  setupRequired?: boolean;
   /** Delay of every answer, in ms (to see the skeletons). */
   delay?: number;
 }
@@ -55,20 +64,68 @@ export class FakeApi {
   user: User | null = null;
   observations: Observation[] = [];
   password = '';
-  instance: Instance = { languages: ['en', 'fr'], signup: 'open' };
+  instance: Instance;
+  invitations: Invitation[] = [];
+  /** Accounts listed by the administration (the signed-in user aside). */
+  others: AdminUser[] = [];
   delay: number;
 
   constructor(options: FakeApiOptions = {}) {
     this.delay = options.delay ?? 0;
+    this.instance = { languages: ['en', 'fr'], setupRequired: options.setupRequired ?? false };
     if (options.signedIn) {
       this.user = {
         id: '01a23dbf-55ff-70a2-a53d-0564502db2ef',
         email: 'ada.lovelace@example.org',
         locale: null,
         defaultPhotoLicense: 'all-rights-reserved',
+        role: options.role ?? 'user',
         createdAt: '2026-11-01T10:00:00Z',
       };
     }
+  }
+
+  /** An invitation link, active unless changed; returns its token. */
+  addInvitation(values: Partial<Invitation> = {}): Invitation {
+    const now = Date.now();
+    const invitation: Invitation = {
+      id: crypto.randomUUID(),
+      token: `tok${String(this.invitations.length)}abcdefghijklmnopqrstu`,
+      note: null,
+      maxUses: 10,
+      useCount: 0,
+      expiresAt: new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      revokedAt: null,
+      createdAt: new Date(now).toISOString(),
+      createdBy: 'ada.lovelace@example.org',
+      status: 'active',
+      ...values,
+    };
+    this.invitations.unshift(invitation);
+    return this.refresh(invitation);
+  }
+
+  private refresh(invitation: Invitation): Invitation {
+    invitation.status =
+      invitation.revokedAt !== null
+        ? 'revoked'
+        : invitation.useCount >= invitation.maxUses
+          ? 'usedUp'
+          : Date.parse(invitation.expiresAt) <= Date.now()
+            ? 'expired'
+            : 'active';
+    return invitation;
+  }
+
+  private newUser(email: string, role: Role): User {
+    return {
+      id: crypto.randomUUID(),
+      email,
+      locale: null,
+      defaultPhotoLicense: 'all-rights-reserved',
+      role,
+      createdAt: new Date().toISOString(),
+    };
   }
 
   addObservation(taxonId: number, location: Observation['location'] = null): Observation {
@@ -127,15 +184,37 @@ export class FakeApi {
     const unauthenticated = () => json(401, { error: 'unauthenticated', message: 'No session' });
 
     if (method === 'GET' && path === '/instance') return json(200, this.instance);
-    if (method === 'POST' && path === '/auth/signup') {
+    if (method === 'POST' && path === '/setup') {
+      if (!this.instance.setupRequired) {
+        return json(409, { error: 'alreadySetUp', message: 'Already set up' });
+      }
       const body = request.postDataJSON() as { email: string; password: string };
-      this.user = {
-        id: crypto.randomUUID(),
-        email: body.email,
-        locale: null,
-        defaultPhotoLicense: 'all-rights-reserved',
-        createdAt: new Date().toISOString(),
+      this.user = this.newUser(body.email, 'admin');
+      this.password = body.password;
+      this.instance = { ...this.instance, setupRequired: false };
+      return json(201, this.user);
+    }
+    const usable = (token: string | undefined) =>
+      this.invitations.find((i) => i.token === token && this.refresh(i).status === 'active');
+    const previewMatch = /^\/invitations\/([\w-]+)$/.exec(path);
+    if (method === 'GET' && previewMatch) {
+      const invitation = usable(previewMatch[1]);
+      return invitation
+        ? json(200, { expiresAt: invitation.expiresAt })
+        : json(404, { error: 'invitationInvalid', message: 'No longer works' });
+    }
+    if (method === 'POST' && path === '/auth/signup') {
+      const body = request.postDataJSON() as {
+        email: string;
+        password: string;
+        invitation: string;
       };
+      const invitation = usable(body.invitation);
+      if (!invitation) {
+        return json(403, { error: 'invitationInvalid', message: 'No longer works' });
+      }
+      invitation.useCount += 1;
+      this.user = this.newUser(body.email, 'user');
       this.password = body.password;
       return json(201, this.user);
     }
@@ -207,6 +286,46 @@ export class FakeApi {
     if (method === 'DELETE' && observationMatch) {
       this.observations = this.observations.filter((o) => o.id !== observationMatch[1]);
       return json(204);
+    }
+    if (path.startsWith('/admin/')) {
+      if (this.user.role !== 'admin') return json(403, { error: 'forbidden', message: 'No' });
+      if (method === 'GET' && path === '/admin/users') {
+        const me: AdminUser = {
+          id: this.user.id,
+          email: this.user.email,
+          role: this.user.role,
+          createdAt: this.user.createdAt,
+          speciesCount: this.dex().total,
+          lastSeenAt: new Date().toISOString(),
+        };
+        const role = url.searchParams.get('role');
+        const q = (url.searchParams.get('q') ?? '').toLowerCase();
+        const items = [...this.others, me].filter(
+          (u) => (role === null || u.role === role) && u.email.toLowerCase().includes(q),
+        );
+        return json(200, { items, total: items.length });
+      }
+      if (method === 'GET' && path === '/admin/invitations') {
+        const all = this.invitations.map((i) => this.refresh(i));
+        const active = url.searchParams.get('status') === 'active';
+        return json(200, active ? all.filter((i) => i.status === 'active') : all);
+      }
+      if (method === 'POST' && path === '/admin/invitations') {
+        const body = request.postDataJSON() as InvitationInput;
+        const invitation = this.addInvitation({
+          maxUses: body.maxUses,
+          expiresAt: body.expiresAt,
+          note: body.note ?? null,
+          createdBy: this.user.email,
+        });
+        return json(201, invitation);
+      }
+      const revokeMatch = /^\/admin\/invitations\/([\w-]+)\/revoke$/.exec(path);
+      const invitation = this.invitations.find((i) => i.id === revokeMatch?.[1]);
+      if (method === 'POST' && invitation) {
+        invitation.revokedAt ??= new Date().toISOString();
+        return json(200, this.refresh(invitation));
+      }
     }
     if (method === 'GET' && path === '/credits') {
       return json(200, {

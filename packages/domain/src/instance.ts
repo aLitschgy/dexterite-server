@@ -6,14 +6,12 @@ import { LANGUAGE_CODE_PATTERN } from './language.ts';
 import { ObservationSchema } from './observation.ts';
 import { CONTENT_LICENSES } from './taxon.ts';
 
-export const SIGNUP_MODES = ['open', 'closed'] as const;
-export type SignupMode = (typeof SIGNUP_MODES)[number];
-
 export const InstanceSchema = Type.Object(
   {
     /** Languages of the UI and of species names; English first. */
     languages: Type.Array(Type.String({ pattern: LANGUAGE_CODE_PATTERN })),
-    signup: Type.Enum(SIGNUP_MODES),
+    /** True until the first account exists: the webapp then shows the setup page. */
+    setupRequired: Type.Boolean(),
   },
   { $id: 'Instance', additionalProperties: false },
 );

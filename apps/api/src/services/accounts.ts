@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Accounts: sign-up, log-in, sessions, settings and deletion.
+// Accounts: first-launch setup, sign-up by invitation, log-in, sessions, settings, deletion.
 import { createHash, randomBytes } from 'node:crypto';
 import {
   ACCOUNT_EXPORT_FORMAT,
@@ -10,13 +10,16 @@ import {
   type LanguageCode,
   normalizeEmail,
   passwordIssues,
+  type SignUp,
   type User,
   type UserSettingsPatch,
 } from '@dexterite/domain';
 import { hash, verify } from '@node-rs/argon2';
+import { sql } from 'kysely';
 import type { Config } from '../config.ts';
 import type { Db } from '../db/database.ts';
 import type { AppUser } from '../db/schema.ts';
+import { useInvitation } from '../data/invitations.ts';
 import { listObservations } from '../data/observations.ts';
 import * as users from '../data/users.ts';
 import { HttpError, invalid } from '../http/errors.ts';
@@ -47,6 +50,7 @@ export function toUser(user: AppUser): User {
     email: user.email,
     locale: user.locale,
     defaultPhotoLicense: user.default_photo_license,
+    role: user.role,
     createdAt: user.created_at.toISOString(),
   };
 }
@@ -85,27 +89,75 @@ export class AccountService {
     return user;
   }
 
-  /** `language` is the UI language at sign-up time, stored unless it is English. */
-  async signUp(
-    credentials: Credentials,
-    language: LanguageCode,
-  ): Promise<{ user: User; session: SessionToken }> {
-    if (this.config.signup === 'closed') {
-      throw new HttpError(403, 'signupClosed', 'This instance does not accept new accounts');
-    }
+  /** True until the first account exists. */
+  async setupRequired(): Promise<boolean> {
+    return !(await users.hasUsers(this.db));
+  }
+
+  private checkNewCredentials(credentials: Credentials): string {
     const email = normalizeEmail(credentials.email);
     const issues = passwordIssues(credentials.password, email);
     if (issues.length > 0) throw invalid(issues);
-    const created = await users.insertUser(this.db, {
-      email,
-      passwordHash: await hashPassword(credentials.password),
-      locale: language === DEFAULT_LANGUAGE ? null : language,
+    return email;
+  }
+
+  /**
+   * Creates the first account, an administrator, while the instance has none. The table lock
+   * makes a second setup running at the same time wait, then fail.
+   */
+  async setUp(
+    credentials: Credentials,
+    language: LanguageCode,
+  ): Promise<{ user: User; session: SessionToken }> {
+    const email = this.checkNewCredentials(credentials);
+    const passwordHash = await hashPassword(credentials.password);
+    const created = await this.db.transaction().execute(async (trx) => {
+      await sql`LOCK TABLE app_user IN SHARE ROW EXCLUSIVE MODE`.execute(trx);
+      if (await users.hasUsers(trx)) return undefined;
+      return users.insertUser(trx, {
+        email,
+        passwordHash,
+        locale: language === DEFAULT_LANGUAGE ? null : language,
+        role: 'admin',
+      });
     });
     if (!created) {
-      throw new HttpError(409, 'emailTaken', 'An account already uses this email', [
-        { path: '/email', code: 'taken' },
-      ]);
+      throw new HttpError(409, 'alreadySetUp', 'This instance already has an administrator');
     }
+    return { user: toUser(created), session: await this.openSession(created.id) };
+  }
+
+  /**
+   * Creates an account with an invitation link that still works, and counts one use of it.
+   * `language` is the UI language at sign-up time, stored unless it is English.
+   */
+  async signUp(
+    body: SignUp,
+    language: LanguageCode,
+  ): Promise<{ user: User; session: SessionToken }> {
+    const email = this.checkNewCredentials(body);
+    const passwordHash = await hashPassword(body.password);
+    const created = await this.db.transaction().execute(async (trx) => {
+      const invitationId = await useInvitation(trx, body.invitation);
+      if (invitationId === undefined) {
+        throw new HttpError(403, 'invitationInvalid', 'This invitation link no longer works', [
+          { path: '/invitation', code: 'invalid' },
+        ]);
+      }
+      const user = await users.insertUser(trx, {
+        email,
+        passwordHash,
+        locale: language === DEFAULT_LANGUAGE ? null : language,
+        invitationId,
+      });
+      // Throwing rolls the use of the link back.
+      if (!user) {
+        throw new HttpError(409, 'emailTaken', 'An account already uses this email', [
+          { path: '/email', code: 'taken' },
+        ]);
+      }
+      return user;
+    });
     return { user: toUser(created), session: await this.openSession(created.id) };
   }
 
@@ -183,6 +235,10 @@ export class AccountService {
     await this.checkPassword(user, password).catch((error: unknown) => {
       throw error instanceof HttpError ? invalid([{ path: '/password', code: 'wrong' }]) : error;
     });
+    // Without an administrator, nobody could invite anyone any more.
+    if (user.role === 'admin' && (await users.countAdmins(this.db)) <= 1) {
+      throw new HttpError(409, 'lastAdmin', 'The last administrator cannot delete their account');
+    }
     await users.deleteUser(this.db, user.id);
   }
 }

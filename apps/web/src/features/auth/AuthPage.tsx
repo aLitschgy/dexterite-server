@@ -1,58 +1,86 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { PASSWORD_MIN_LENGTH, passwordIssues } from '@dexterite/domain';
-import { type SyntheticEvent, useState } from 'react';
+// Log-in, first-launch setup, and sign-up with an invitation link.
+import { PASSWORD_MIN_LENGTH, passwordIssues, type User } from '@dexterite/domain';
+import type { UseMutationResult } from '@tanstack/react-query';
+import { Ban, Info, Link2, Shield, Sparkles } from 'lucide-react';
+import { type ReactNode, type SyntheticEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form } from 'react-aria-components';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../../api/client.ts';
-import { useInstance, useLogIn, useSignUp } from '../../api/hooks.ts';
+import { useInvitationPreview, useLogIn, useSetUp, useSignUp } from '../../api/hooks.ts';
 import { Logo } from '../../app/Logo.tsx';
+import { useLanguage } from '../../i18n/LanguageProvider.tsx';
 import { errorMessage } from '../../lib/errors.ts';
-import { Button } from '../../ui/Button.tsx';
+import { formatDate } from '../../lib/format.ts';
+import { Button, LinkButton } from '../../ui/Button.tsx';
 import { TextField } from '../../ui/Field.tsx';
+import { Bone, SkeletonRegion } from '../../ui/Skeleton.tsx';
+import { ErrorState } from '../../ui/States.tsx';
 import { ServerChip } from './ServerChip.tsx';
 
-type Mode = 'login' | 'signup';
-
-export function AuthPage({ mode }: { mode: Mode }) {
+/** The two-column page around the login, setup and sign-up cards. */
+function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const instance = useInstance();
-  const logIn = useLogIn();
-  const signUp = useSignUp();
-  const mutation = mode === 'login' ? logIn : signUp;
+  return (
+    <div className="auth">
+      <div className="auth__aside" aria-hidden>
+        <div className="auth__aside-inner">
+          <Logo size={56} />
+          <p className="auth__tagline">{t('app.tagline')}</p>
+        </div>
+      </div>
+      <div className="auth__main">
+        <div className="auth__card">
+          <div className="auth__brand">
+            <Logo size={40} />
+            <span>{t('app.name')}</span>
+          </div>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type Credentials = { email: string; password: string };
+
+/** Email and password, checked here first when the password is a new one. */
+function CredentialsForm({
+  mutation,
+  newPassword,
+  submitLabel,
+  submitIcon,
+  onSubmit,
+}: {
+  mutation: Pick<UseMutationResult<User, Error, never>, 'error' | 'isPending'>;
+  newPassword: boolean;
+  submitLabel: string;
+  submitIcon?: typeof Shield;
+  onSubmit: (credentials: Credentials) => void;
+}) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [localIssue, setLocalIssue] = useState<string | null>(null);
 
-  const signupClosed = instance.data?.signup === 'closed';
-  const from = (location.state as { from?: string } | null)?.from ?? '/';
-
-  const onSubmit = (event: SyntheticEvent) => {
+  const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     setLocalIssue(null);
-    if (mode === 'signup') {
+    if (newPassword) {
       const issue = passwordIssues(password, email)[0];
       if (issue) {
         setLocalIssue(issue.code);
         return;
       }
     }
-    mutation.mutate(
-      { email, password },
-      {
-        onSuccess: () => {
-          void navigate(from, { replace: true });
-        },
-      },
-    );
+    onSubmit({ email, password });
   };
 
   const error = mutation.error;
   const emailErrors =
     error instanceof ApiError && error.issueCodes('/email').length > 0
-      ? [t('auth.errors.email')]
+      ? [t(error.code === 'emailTaken' ? 'auth.errors.emailTaken' : 'auth.errors.email')]
       : [];
   const passwordCode =
     localIssue ?? (error instanceof ApiError ? (error.issueCodes('/password')[0] ?? null) : null);
@@ -71,73 +99,192 @@ export function AuthPage({ mode }: { mode: Mode }) {
       : null;
 
   return (
-    <div className="auth">
-      <div className="auth__aside" aria-hidden>
-        <div className="auth__aside-inner">
-          <Logo size={56} />
-          <p className="auth__tagline">{t('app.tagline')}</p>
-        </div>
+    <Form className="form" onSubmit={submit} validationBehavior="aria">
+      {formError !== null && (
+        <p className="form-error" role="alert">
+          {formError}
+        </p>
+      )}
+      <TextField
+        label={t('auth.email')}
+        type="email"
+        name="email"
+        autoComplete="email"
+        isRequired
+        value={email}
+        onChange={setEmail}
+        errors={emailErrors}
+        {...(newPassword ? { hint: t('auth.emailHint') } : {})}
+      />
+      <TextField
+        label={t('auth.password')}
+        type="password"
+        name="password"
+        autoComplete={newPassword ? 'new-password' : 'current-password'}
+        isRequired
+        value={password}
+        onChange={setPassword}
+        errors={passwordErrors}
+        {...(newPassword ? { hint: t('auth.passwordHint', { count: PASSWORD_MIN_LENGTH }) } : {})}
+      />
+      <Button
+        type="submit"
+        wide
+        isPending={mutation.isPending}
+        {...(submitIcon ? { icon: submitIcon } : {})}
+      >
+        {submitLabel}
+      </Button>
+    </Form>
+  );
+}
+
+export function LoginPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const logIn = useLogIn();
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
+  return (
+    <AuthLayout>
+      <h1>{t('auth.logInTitle')}</h1>
+      <ServerChip />
+      <CredentialsForm
+        mutation={logIn}
+        newPassword={false}
+        submitLabel={t('auth.logIn')}
+        onSubmit={(credentials) => {
+          logIn.mutate(credentials, {
+            onSuccess: () => {
+              void navigate(from, { replace: true });
+            },
+          });
+        }}
+      />
+      <p className="auth__switch">{t('auth.noAccount')}</p>
+    </AuthLayout>
+  );
+}
+
+/** First launch: creates the administrator account while the instance has none. */
+export function SetupPage() {
+  const { t } = useTranslation();
+  const setUp = useSetUp();
+  return (
+    <AuthLayout>
+      <span className="auth__chip">
+        <Sparkles aria-hidden size={14} />
+        {t('setup.chip')}
+      </span>
+      <div className="auth__intro">
+        <h1>{t('setup.title')}</h1>
+        <p className="muted">{t('setup.intro', { host: window.location.host })}</p>
       </div>
-      <div className="auth__main">
-        <div className="auth__card">
-          <div className="auth__brand">
-            <Logo size={40} />
-            <span>{t('app.name')}</span>
-          </div>
-          <h1>{mode === 'login' ? t('auth.logInTitle') : t('auth.signUpTitle')}</h1>
-          <ServerChip />
-          {mode === 'signup' && signupClosed ? (
-            <p className="form-error" role="alert">
-              {t('auth.signupClosed')}
-            </p>
-          ) : (
-            <Form className="form" onSubmit={onSubmit} validationBehavior="aria">
-              {formError !== null && (
-                <p className="form-error" role="alert">
-                  {formError}
-                </p>
-              )}
-              <TextField
-                label={t('auth.email')}
-                type="email"
-                name="email"
-                autoComplete="email"
-                isRequired
-                value={email}
-                onChange={setEmail}
-                errors={emailErrors}
-              />
-              <TextField
-                label={t('auth.password')}
-                type="password"
-                name="password"
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                isRequired
-                value={password}
-                onChange={setPassword}
-                errors={passwordErrors}
-                {...(mode === 'signup'
-                  ? { hint: t('auth.passwordHint', { count: PASSWORD_MIN_LENGTH }) }
-                  : {})}
-              />
-              <Button type="submit" wide isPending={mutation.isPending}>
-                {mode === 'login' ? t('auth.logIn') : t('auth.signUp')}
-              </Button>
-            </Form>
-          )}
-          {mode === 'login' ? (
-            !signupClosed && (
-              <Link to="/signup" className="auth__switch">
-                {t('auth.toSignUp')}
-              </Link>
-            )
-          ) : (
-            <Link to="/login" className="auth__switch">
-              {t('auth.toLogIn')}
-            </Link>
-          )}
+      <CredentialsForm
+        mutation={setUp}
+        newPassword
+        submitLabel={t('setup.submit')}
+        submitIcon={Shield}
+        onSubmit={(credentials) => {
+          // Once set up, the setup gate (App.tsx) opens the users page.
+          setUp.mutate(credentials);
+        }}
+      />
+      <p className="auth__note">
+        <Info aria-hidden size={16} />
+        {t('setup.warning')}
+      </p>
+    </AuthLayout>
+  );
+}
+
+/** Sign-up with the token of an invitation link (`/invite/:token`). */
+export function InvitePage() {
+  const { t } = useTranslation();
+  const language = useLanguage();
+  const navigate = useNavigate();
+  const { token = '' } = useParams();
+  const preview = useInvitationPreview(token);
+  const signUp = useSignUp();
+
+  if (preview.isPending) {
+    return (
+      <AuthLayout>
+        <SkeletonRegion className="auth__skeleton">
+          <Bone height={64} radius="var(--radius-lg)" />
+          <Bone width="70%" height={28} />
+          <Bone height={44} radius="var(--radius-md)" />
+          <Bone height={44} radius="var(--radius-md)" />
+          <Bone height={44} radius="var(--radius-pill)" />
+        </SkeletonRegion>
+      </AuthLayout>
+    );
+  }
+  if (preview.isError) {
+    return (
+      <AuthLayout>
+        <ErrorState
+          error={preview.error}
+          onRetry={() => {
+            void preview.refetch();
+          }}
+        />
+      </AuthLayout>
+    );
+  }
+  const data = preview.data;
+  const linkRefused = signUp.error instanceof ApiError && signUp.error.code === 'invitationInvalid';
+  if (data === null || linkRefused) {
+    return (
+      <AuthLayout>
+        <span className="auth__tile auth__tile--danger">
+          <Ban aria-hidden size={22} />
+        </span>
+        <div className="auth__intro">
+          <h1>{t('invite.invalidTitle')}</h1>
+          <p className="muted">{t('invite.invalidBody')}</p>
         </div>
+        <LinkButton to="/login" wide>
+          {t('auth.logIn')}
+        </LinkButton>
+      </AuthLayout>
+    );
+  }
+  return (
+    <AuthLayout>
+      <div className="auth__invitation">
+        <span className="auth__tile">
+          <Link2 aria-hidden size={22} />
+        </span>
+        <span>
+          <strong>{t('invite.invited', { host: window.location.host })}</strong>
+          <span className="faint">
+            {t('invite.validUntil', { date: formatDate(data.expiresAt, language) })}
+          </span>
+        </span>
       </div>
-    </div>
+      <div className="auth__intro">
+        <h1>{t('auth.signUpTitle')}</h1>
+        <p className="muted">{t('invite.intro')}</p>
+      </div>
+      <CredentialsForm
+        mutation={signUp}
+        newPassword
+        submitLabel={t('auth.signUp')}
+        onSubmit={(credentials) => {
+          signUp.mutate(
+            { ...credentials, invitation: token },
+            {
+              onSuccess: () => {
+                void navigate('/', { replace: true });
+              },
+            },
+          );
+        }}
+      />
+      <Link to="/login" className="auth__switch">
+        {t('auth.toLogIn')}
+      </Link>
+    </AuthLayout>
   );
 }

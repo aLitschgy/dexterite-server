@@ -57,8 +57,21 @@ const COLUMNS: { [T in keyof Database]: Record<keyof Database[T], true> } = {
     password_hash: true,
     locale: true,
     default_photo_license: true,
+    role: true,
+    invitation_id: true,
     created_at: true,
     updated_at: true,
+  },
+  invitation: {
+    id: true,
+    token: true,
+    note: true,
+    max_uses: true,
+    use_count: true,
+    expires_at: true,
+    revoked_at: true,
+    created_by: true,
+    created_at: true,
   },
   session: {
     token_hash: true,
@@ -103,6 +116,24 @@ describe('migrations', () => {
     }
     expect(await migrateToLatest(empty.db)).toEqual(all);
     expect(await migrateToLatest(empty.db)).toEqual([]);
+  });
+
+  it('makes the oldest account administrator on an instance that has accounts', async () => {
+    expect(await migrateDown(empty.db)).toEqual(['0003_invitations']);
+    await sql`
+      INSERT INTO app_user (email, created_at) VALUES
+        ('second@example.org', '2026-02-01'), ('first@example.org', '2026-01-01')
+    `.execute(empty.db);
+    expect(await migrateToLatest(empty.db)).toEqual(['0003_invitations']);
+    const roles = await empty.db
+      .selectFrom('app_user')
+      .select(['email', 'role'])
+      .orderBy('email')
+      .execute();
+    expect(roles).toEqual([
+      { email: 'first@example.org', role: 'admin' },
+      { email: 'second@example.org', role: 'user' },
+    ]);
   });
 });
 

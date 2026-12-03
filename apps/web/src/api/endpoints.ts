@@ -2,16 +2,22 @@
 // One function per API route, typed with the domain package.
 import type {
   AccountExport,
+  AdminUserList,
+  AdminUserQuery,
   Credentials,
   Credits,
   Dex,
   DexQuery,
   Instance,
+  Invitation,
+  InvitationInput,
+  InvitationPreview,
   Observation,
   ObservationInput,
   ObservationList,
   ObservationPatch,
   PasswordChange,
+  SignUp,
   TaxonDetail,
   TaxonSearchResult,
   User,
@@ -25,7 +31,10 @@ export const api = {
   instance: (signal?: AbortSignal) => request<Instance>('/instance', { signal }),
   credits: (signal?: AbortSignal) => request<Credits>('/credits', { signal }),
 
-  signUp: (body: Credentials) => request<User>('/auth/signup', { method: 'POST', body }),
+  setUp: (body: Credentials) => request<User>('/setup', { method: 'POST', body }),
+  invitation: (token: string, signal?: AbortSignal) =>
+    request<InvitationPreview>(`/invitations/${encodeURIComponent(token)}`, { signal }),
+  signUp: (body: SignUp) => request<User>('/auth/signup', { method: 'POST', body }),
   logIn: (body: Credentials) => request<User>('/auth/login', { method: 'POST', body }),
   logOut: () => request<null>('/auth/logout', { method: 'POST' }),
 
@@ -53,4 +62,13 @@ export const api = {
   updateObservation: (id: string, body: ObservationPatch, lang: Lang) =>
     request<Observation>(`/observations/${id}`, { method: 'PATCH', body, query: { lang } }),
   deleteObservation: (id: string) => request<null>(`/observations/${id}`, { method: 'DELETE' }),
+
+  adminUsers: (query: AdminUserQuery, signal?: AbortSignal) =>
+    request<AdminUserList>('/admin/users', { query: { ...query }, signal }),
+  invitations: (status: 'active' | 'all', signal?: AbortSignal) =>
+    request<Invitation[]>('/admin/invitations', { query: { status }, signal }),
+  createInvitation: (body: InvitationInput) =>
+    request<Invitation>('/admin/invitations', { method: 'POST', body }),
+  revokeInvitation: (id: string) =>
+    request<Invitation>(`/admin/invitations/${id}/revoke`, { method: 'POST' }),
 };

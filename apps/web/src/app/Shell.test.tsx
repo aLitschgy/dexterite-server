@@ -2,7 +2,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { instance, user } from '../test/fixtures.ts';
+import { admin, instance, user } from '../test/fixtures.ts';
 import { renderPage } from '../test/render.tsx';
 import { fakeApi } from '../test/server.ts';
 import { initials } from './ProfileMenu.tsx';
@@ -17,16 +17,22 @@ describe('initials', () => {
 });
 
 describe('Shell', () => {
-  it('opens the profile menu, with administration not available yet', async () => {
+  it('opens the profile menu, without administration for a user', async () => {
     fakeApi().on('GET /instance', { body: instance }).on('GET /account', { body: user });
     renderPage(<Shell user={user} />);
     await userEvent.click(screen.getByRole('button', { name: 'Profile menu' }));
     const menu = await screen.findByRole('menu');
     expect(within(menu).getByText(user.email)).toBeTruthy();
-    const admin = within(menu).getByRole('menuitem', { name: /Administration/ });
-    expect(admin.getAttribute('aria-disabled')).toBe('true');
-    expect(admin.textContent).toContain('Coming soon');
+    expect(within(menu).queryByRole('menuitem', { name: /Administration/ })).toBeNull();
     expect(within(menu).getByRole('menuitem', { name: 'Log out' })).toBeTruthy();
+  });
+
+  it('leads administrators to the administration', async () => {
+    fakeApi().on('GET /instance', { body: instance }).on('GET /account', { body: admin });
+    renderPage(<Shell user={admin} />, { routes: { '/admin/users': <p>Users page</p> } });
+    await userEvent.click(screen.getByRole('button', { name: 'Profile menu' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Administration' }));
+    expect(await screen.findByText('Users page')).toBeTruthy();
   });
 
   it('offers to check off by name, photos and camera not available yet', async () => {

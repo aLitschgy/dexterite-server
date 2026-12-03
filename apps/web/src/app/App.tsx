@@ -3,8 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { ApiError } from '../api/client.ts';
-import { useAccount } from '../api/hooks.ts';
-import { AuthPage } from '../features/auth/AuthPage.tsx';
+import { useAccount, useInstance } from '../api/hooks.ts';
+import { AdminShell } from '../features/admin/AdminShell.tsx';
+import { AdminUsersPage } from '../features/admin/AdminUsersPage.tsx';
+import { InvitePage, LoginPage, SetupPage } from '../features/auth/AuthPage.tsx';
 import { CreditsPage } from '../features/credits/CreditsPage.tsx';
 import { DexPage } from '../features/dex/DexPage.tsx';
 import { SearchPage } from '../features/search/SearchPage.tsx';
@@ -76,7 +78,7 @@ function SignedIn() {
   return <Shell user={account.data} />;
 }
 
-/** Login and signup: back to the app when a session exists. */
+/** Login and sign-up: back to the app when a session exists. */
 function SignedOut({ children }: { children: ReactNode }) {
   const account = useAccount();
   if (account.isPending) return <AppLoading />;
@@ -84,42 +86,78 @@ function SignedOut({ children }: { children: ReactNode }) {
   return children;
 }
 
+/** Administration: the dex for anyone else. */
+function AdminOnly() {
+  const account = useAccount();
+  if (account.isPending) return <AppLoading />;
+  if (account.data === null) return <Navigate to="/login" replace />;
+  if (account.data?.role !== 'admin') return <Navigate to="/" replace />;
+  return <AdminShell />;
+}
+
+/**
+ * A new instance has no account yet: every page leads to the setup page until the first one,
+ * an administrator, exists.
+ */
+function SetupGate({ children }: { children: ReactNode }) {
+  const instance = useInstance();
+  const account = useAccount();
+  const location = useLocation();
+  if (instance.isPending) return <AppLoading />;
+  const required = instance.data?.setupRequired === true;
+  if (required && location.pathname !== '/setup') return <Navigate to="/setup" replace />;
+  if (!required && location.pathname === '/setup') {
+    // Right after the setup, the new administrator goes on to invite people.
+    const next = account.data?.role === 'admin' ? '/admin/users' : '/login';
+    return <Navigate to={next} replace />;
+  }
+  return children;
+}
+
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route
-        path="/login"
-        element={
-          <SignedOut>
-            <AuthPage mode="login" />
-          </SignedOut>
-        }
-      />
-      <Route
-        path="/signup"
-        element={
-          <SignedOut>
-            <AuthPage mode="signup" />
-          </SignedOut>
-        }
-      />
-      <Route element={<SignedIn />}>
-        <Route index element={<DexPage />} />
-        <Route path="search" element={<SearchPage />} />
-        <Route path="species/:id" element={<SpeciesPage />} />
+    <SetupGate>
+      <Routes>
+        <Route path="/setup" element={<SetupPage />} />
         <Route
-          path="map"
+          path="/login"
           element={
-            <Suspense fallback={<AppLoading />}>
-              <MapPage />
-            </Suspense>
+            <SignedOut>
+              <LoginPage />
+            </SignedOut>
           }
         />
-        <Route path="settings" element={<SettingsPage />} />
-        <Route path="credits" element={<CreditsPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+        <Route
+          path="/invite/:token"
+          element={
+            <SignedOut>
+              <InvitePage />
+            </SignedOut>
+          }
+        />
+        <Route path="/admin" element={<AdminOnly />}>
+          <Route index element={<Navigate to="users" replace />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="*" element={<Navigate to="users" replace />} />
+        </Route>
+        <Route element={<SignedIn />}>
+          <Route index element={<DexPage />} />
+          <Route path="search" element={<SearchPage />} />
+          <Route path="species/:id" element={<SpeciesPage />} />
+          <Route
+            path="map"
+            element={
+              <Suspense fallback={<AppLoading />}>
+                <MapPage />
+              </Suspense>
+            }
+          />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="credits" element={<CreditsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </SetupGate>
   );
 }
 
