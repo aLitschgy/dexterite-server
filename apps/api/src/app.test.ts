@@ -4,7 +4,7 @@ import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { createDatabase } from './db/database.ts';
 
-describe('GET /api/health', async () => {
+describe('app without a database', async () => {
   // The pool connects lazily: this route never touches the database.
   const config = {
     ...loadConfig({ DATABASE_URL: 'postgres://localhost/unused' }),
@@ -21,5 +21,19 @@ describe('GET /api/health', async () => {
     const response = await app.inject({ method: 'GET', url: '/api/health' });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ status: 'ok' });
+  });
+
+  it('answers unknown routes with the API error format', async () => {
+    const response = await app.inject({ method: 'GET', url: '/api/v1/nothing' });
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toEqual({
+      error: 'notFound',
+      message: 'Route GET /api/v1/nothing not found',
+    });
+  });
+
+  it('describes the instance', async () => {
+    const response = await app.inject({ method: 'GET', url: '/api/v1/instance' });
+    expect(response.json()).toEqual({ languages: ['en', 'fr'], signup: 'open' });
   });
 });

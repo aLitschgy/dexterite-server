@@ -13,6 +13,10 @@ describe('loadConfig', () => {
       languages: ['en', 'fr'],
       databaseUrl: DATABASE_URL,
       migrateOnStart: true,
+      signup: 'open',
+      sessionDays: 30,
+      secureCookies: true,
+      trustProxy: false,
     });
   });
 
@@ -22,6 +26,16 @@ describe('loadConfig', () => {
       PORT: '8080',
       DEXTERITE_LANGUAGES: 'de',
       DEXTERITE_MIGRATE_ON_START: 'false',
+      DEXTERITE_SIGNUP: 'Closed',
+      DEXTERITE_SESSION_DAYS: '7',
+      DEXTERITE_SECURE_COOKIES: 'no',
+      DEXTERITE_TRUST_PROXY: '1',
+    });
+    expect(config).toMatchObject({
+      signup: 'closed',
+      sessionDays: 7,
+      secureCookies: false,
+      trustProxy: true,
     });
     expect(config.port).toBe(8080);
     expect(config.languages).toEqual(['en', 'de']);
@@ -33,6 +47,8 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ DATABASE_URL, DEXTERITE_MIGRATE_ON_START: 'maybe' })).toThrow(
       /DEXTERITE_MIGRATE_ON_START/,
     );
+    expect(() => loadConfig({ DATABASE_URL, DEXTERITE_SIGNUP: 'invite' })).toThrow(/SIGNUP/);
+    expect(() => loadConfig({ DATABASE_URL, DEXTERITE_SESSION_DAYS: '0' })).toThrow(/SESSION/);
   });
 
   it('requires a database URL', () => {

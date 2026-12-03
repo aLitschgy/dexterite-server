@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {
   ContentLicense,
+  DatasetRole,
   DisplayGroup,
   IucnStatus,
   ObservationMethod,
@@ -47,8 +48,6 @@ export interface TaxonNameTable {
   author: string | null;
   license: NameLicense;
 }
-
-export type DatasetRole = 'taxonomy' | 'counts' | 'names';
 
 export interface DatasetTable {
   /** Identifier; `taxon_name.source` refers to it. */

@@ -51,22 +51,10 @@ export function isHigherRank(rank: TaxonRank, other: TaxonRank): boolean {
   return TAXON_RANKS.indexOf(rank) < TAXON_RANKS.indexOf(other);
 }
 
-export const TaxonRankSchema = Type.Union(
-  TAXON_RANKS.map((rank) => Type.Literal(rank)),
-  { $id: 'TaxonRank' },
-);
-export const DisplayGroupSchema = Type.Union(
-  DISPLAY_GROUPS.map((group) => Type.Literal(group)),
-  { $id: 'DisplayGroup' },
-);
-export const IucnStatusSchema = Type.Union(
-  IUCN_STATUSES.map((status) => Type.Literal(status)),
-  { $id: 'IucnStatus' },
-);
-export const PhotoLicenseSchema = Type.Union(
-  PHOTO_LICENSES.map((license) => Type.Literal(license)),
-  { $id: 'PhotoLicense' },
-);
+export const TaxonRankSchema = Type.Enum(TAXON_RANKS, { $id: 'TaxonRank' });
+export const DisplayGroupSchema = Type.Enum(DISPLAY_GROUPS, { $id: 'DisplayGroup' });
+export const IucnStatusSchema = Type.Enum(IUCN_STATUSES, { $id: 'IucnStatus' });
+export const PhotoLicenseSchema = Type.Enum(PHOTO_LICENSES, { $id: 'PhotoLicense' });
 
 /** A taxon as listed by the search and the dex: names already resolved for one language. */
 export const TaxonSummarySchema = Type.Object(
@@ -84,3 +72,45 @@ export const TaxonSummarySchema = Type.Object(
   { $id: 'TaxonSummary', additionalProperties: false },
 );
 export type TaxonSummary = Static<typeof TaxonSummarySchema>;
+
+/** A higher taxon in the classification of a taxon. */
+export const AncestorSchema = Type.Object(
+  {
+    id: Type.Integer({ minimum: 1 }),
+    rank: TaxonRankSchema,
+    scientificName: Type.String(),
+    commonName: Type.Union([Type.String(), Type.Null()]),
+  },
+  { $id: 'Ancestor', additionalProperties: false },
+);
+export type Ancestor = Static<typeof AncestorSchema>;
+
+/** A common name with its credits. */
+export const CreditedNameSchema = Type.Object(
+  {
+    name: Type.String(),
+    isPreferred: Type.Boolean(),
+    source: Type.String(),
+    author: Type.Union([Type.String(), Type.Null()]),
+    license: Type.Enum(CONTENT_LICENSES),
+  },
+  { $id: 'CreditedName', additionalProperties: false },
+);
+export type CreditedName = Static<typeof CreditedNameSchema>;
+
+export const TaxonDetailSchema = Type.Object(
+  {
+    taxon: TaxonSummarySchema,
+    wikidataQid: Type.Union([Type.String(), Type.Null()]),
+    /** Photographed observations on GBIF, summed over the species below a higher taxon. */
+    photoObservations: Type.Integer({ minimum: 0 }),
+    /** False when the taxon left the reference and is only kept because it is observed. */
+    active: Type.Boolean(),
+    /** From the kingdom down to the parent. */
+    ancestors: Type.Array(AncestorSchema),
+    /** Common names in the requested language. */
+    names: Type.Array(CreditedNameSchema),
+  },
+  { $id: 'TaxonDetail', additionalProperties: false },
+);
+export type TaxonDetail = Static<typeof TaxonDetailSchema>;

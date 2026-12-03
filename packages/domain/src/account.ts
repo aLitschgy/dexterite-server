@@ -10,8 +10,11 @@ export const PASSWORD_MIN_LENGTH = 10;
 /** Upper bound, so that hashing a password stays cheap. */
 export const PASSWORD_MAX_LENGTH = 256;
 
-/** Same rule as the database check: something@something, no spaces. */
-export const EMAIL_PATTERN = '^[^@\\s]+@[^@\\s]+$';
+/**
+ * Same rule as the database check, something@something without spaces, once trimmed (see
+ * `normalizeEmail`).
+ */
+export const EMAIL_PATTERN = '^\\s*[^@\\s]+@[^@\\s]+\\s*$';
 
 export const CredentialsSchema = Type.Object(
   {
@@ -50,6 +53,22 @@ export const UserSchema = Type.Object(
   { $id: 'User', additionalProperties: false },
 );
 export type User = Static<typeof UserSchema>;
+
+export const PasswordChangeSchema = Type.Object(
+  {
+    currentPassword: Type.String({ maxLength: PASSWORD_MAX_LENGTH }),
+    newPassword: Type.String({ maxLength: PASSWORD_MAX_LENGTH }),
+  },
+  { $id: 'PasswordChange', additionalProperties: false },
+);
+export type PasswordChange = Static<typeof PasswordChangeSchema>;
+
+/** Deleting an account asks for its password again. */
+export const AccountDeletionSchema = Type.Object(
+  { password: Type.String({ maxLength: PASSWORD_MAX_LENGTH }) },
+  { $id: 'AccountDeletion', additionalProperties: false },
+);
+export type AccountDeletion = Static<typeof AccountDeletionSchema>;
 
 /** Emails are compared without case (citext) and stored trimmed. */
 export function normalizeEmail(email: string): string {
