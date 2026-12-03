@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {
+  CONTENT_LICENSES,
+  DISPLAY_GROUPS,
+  IUCN_STATUSES,
+  OBSERVATION_METHODS,
+  PHOTO_LICENSES,
+  TAXON_RANKS,
+} from '@dexterite/domain';
 import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestDatabase, type TestDatabase } from '../../test/database.ts';
@@ -150,6 +158,28 @@ describe('schema', () => {
     for (const [table, columns] of Object.entries(COLUMNS)) {
       expect(actual[table]?.sort(), table).toEqual(Object.keys(columns).sort());
     }
+  });
+
+  it('checks the same vocabularies as the domain package', async () => {
+    const { rows } = await sql<{ table: string; definition: string }>`
+      SELECT conrelid::regclass::text AS table, pg_get_constraintdef(oid) AS definition
+      FROM pg_constraint
+      WHERE contype = 'c' AND connamespace = 'public'::regnamespace
+    `.execute(db);
+    // The values listed by the CHECK constraint on `table`.`column`.
+    function values(table: string, column: string): string[] {
+      const definition = rows.find(
+        (row) => row.table === table && row.definition.startsWith(`CHECK ((${column} = ANY`),
+      )?.definition;
+      return [...(definition ?? '').matchAll(/'([^']*)'::text/g)].map((match) => match[1] ?? '');
+    }
+    expect(values('taxon', 'rank')).toEqual(TAXON_RANKS);
+    expect(values('taxon', 'display_group')).toEqual(DISPLAY_GROUPS);
+    expect(values('taxon', 'iucn_status')).toEqual(IUCN_STATUSES);
+    expect(values('taxon_name', 'license')).toEqual(CONTENT_LICENSES);
+    expect(values('dataset', 'license')).toEqual(CONTENT_LICENSES);
+    expect(values('app_user', 'default_photo_license').sort()).toEqual([...PHOTO_LICENSES].sort());
+    expect(values('observation', 'method')).toEqual(OBSERVATION_METHODS);
   });
 
   it('has the extensions it needs', async () => {

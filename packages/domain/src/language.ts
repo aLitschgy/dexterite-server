@@ -6,7 +6,9 @@ export type LanguageCode = string;
 /** English is the source locale and is always available. */
 export const DEFAULT_LANGUAGE: LanguageCode = 'en';
 
-const LANGUAGE_CODE = /^[a-z]{2,3}$/;
+/** ISO 639-1 or 639-3 code, lower case; the same rule as the database checks. */
+export const LANGUAGE_CODE_PATTERN = '^[a-z]{2,3}$';
+const LANGUAGE_CODE = new RegExp(LANGUAGE_CODE_PATTERN);
 
 /** Returns the primary language subtag of a BCP 47 tag ("fr-CA" gives "fr"), or null. */
 export function primaryLanguage(tag: string): LanguageCode | null {
