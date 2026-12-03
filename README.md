@@ -71,9 +71,46 @@ embeddings are kept across imports. Each import is recorded in `reference_releas
 
 ## Configuration
 
-| Variable              | Default   | Meaning                                                         |
-| --------------------- | --------- | --------------------------------------------------------------- |
-| `PORT`                | `3000`    | API port                                                        |
-| `HOST`                | `0.0.0.0` | API listen address                                              |
-| `LOG_LEVEL`           | `info`    | Log level (`silent`, `error`, `info`, `debug`...)               |
-| `DEXTERITE_LANGUAGES` | `en,fr`   | Available languages (ISO 639 codes); English is always included |
+| Variable                     | Default    | Meaning                                                                            |
+| ---------------------------- | ---------- | ---------------------------------------------------------------------------------- |
+| `PORT`                       | `3000`     | API port                                                                           |
+| `HOST`                       | `0.0.0.0`  | API listen address                                                                 |
+| `LOG_LEVEL`                  | `info`     | Log level (`silent`, `error`, `info`, `debug`...)                                  |
+| `DEXTERITE_LANGUAGES`        | `en,fr`    | Available languages (ISO 639 codes); English is always included                    |
+| `DATABASE_URL`               | (required) | PostgreSQL connection string                                                       |
+| `DEXTERITE_MIGRATE_ON_START` | `true`     | Apply pending migrations at startup                                                |
+| `DEXTERITE_SIGNUP`           | `open`     | `open`: anyone can create an account; `closed`: no new accounts                    |
+| `DEXTERITE_SESSION_DAYS`     | `30`       | Days without activity after which a session expires                                |
+| `DEXTERITE_SECURE_COOKIES`   | `true`     | Send the session cookie over HTTPS only (browsers accept it on `http://localhost`) |
+| `DEXTERITE_TRUST_PROXY`      | `false`    | Trust `X-Forwarded-*` headers: set it behind a reverse proxy such as Traefik       |
+
+## API
+
+The API lives under `/api/v1` and is described by [`openapi.json`](openapi.json) (OpenAPI 3.1),
+generated from the route schemas; the schemas themselves come from `packages/domain`, shared with
+the webapp. CI fails when the committed document is out of date:
+
+```sh
+pnpm openapi         # regenerate openapi.json
+pnpm check:openapi   # check that it is up to date
+```
+
+| Area         | Routes                                                                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Accounts     | `POST /auth/signup`, `/auth/login`, `/auth/logout`; `GET`, `PATCH`, `DELETE /account`; `POST /account/password`; `GET /account/export` |
+| Taxa         | `GET /taxa/search?q=&lang=`, `GET /taxa/:id`                                                                                           |
+| Observations | `POST`, `GET /observations`; `GET`, `PATCH`, `DELETE /observations/:id`; `GET /dex?group=&from=&to=&bbox=`                             |
+| Instance     | `GET /instance` (languages, sign-up mode), `GET /credits`                                                                              |
+
+- **Sessions**: an opaque random token in an `HttpOnly`, `SameSite=Lax` cookie; the database
+  stores only its SHA-256. A session expires after `DEXTERITE_SESSION_DAYS` days without use.
+  Passwords are hashed with Argon2id. Writes from another origin are refused (`Origin` check).
+- **Rate limiting**: the routes that check a password accept 10 attempts per minute and per IP.
+- **Errors**: `{ "error": code, "message": text, "issues": [{ "path", "code" }] }`; `path` is a
+  JSON pointer into the request and `code` a stable identifier the webapp translates.
+- **Language of species names**: the `lang` parameter, then the account language, then
+  `Accept-Language`, among `DEXTERITE_LANGUAGES`; English otherwise. A taxon without a name in
+  that language comes with `commonName: null`: show its scientific name.
+- **Search**: active species whose common name in that language, or scientific name, matches
+  (trigrams, without accents or case); exact names first, then prefixes, then similarity, then
+  the most photographed species on GBIF.

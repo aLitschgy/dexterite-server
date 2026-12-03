@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Observations: what a user saw, when and where.
 import { type Static, type TSchema, Type } from 'typebox';
+import { LANGUAGE_CODE_PATTERN } from './language.ts';
 import { TaxonSummarySchema, type TaxonRank } from './taxon.ts';
 import { checkSchema, type Issue, type Validated } from './validation.ts';
 
@@ -75,7 +76,7 @@ export const ObservationSchema = Type.Object(
     observedAt: Type.String({ format: 'date-time' }),
     location: observationFields.location,
     locationPrecision: observationFields.locationPrecision,
-    method: Type.Union(OBSERVATION_METHODS.map((method) => Type.Literal(method))),
+    method: Type.Enum(OBSERVATION_METHODS),
     notes: observationFields.notes,
     createdAt: Type.String({ format: 'date-time' }),
     updatedAt: Type.String({ format: 'date-time' }),
@@ -83,6 +84,28 @@ export const ObservationSchema = Type.Object(
   { $id: 'Observation', additionalProperties: false },
 );
 export type Observation = Static<typeof ObservationSchema>;
+
+export const OBSERVATION_LIST_LIMIT_MAX = 100;
+
+export const ObservationListQuerySchema = Type.Object(
+  {
+    taxonId: Type.Optional(Type.Integer({ minimum: 1 })),
+    limit: Type.Optional(
+      Type.Integer({ minimum: 1, maximum: OBSERVATION_LIST_LIMIT_MAX, default: 50 }),
+    ),
+    offset: Type.Optional(Type.Integer({ minimum: 0, default: 0 })),
+    lang: Type.Optional(Type.String({ pattern: LANGUAGE_CODE_PATTERN })),
+  },
+  { $id: 'ObservationListQuery', additionalProperties: false },
+);
+export type ObservationListQuery = Static<typeof ObservationListQuerySchema>;
+
+/** Observations, most recent first. */
+export const ObservationListSchema = Type.Object(
+  { items: Type.Array(ObservationSchema), total: Type.Integer({ minimum: 0 }) },
+  { $id: 'ObservationList', additionalProperties: false },
+);
+export type ObservationList = Static<typeof ObservationListSchema>;
 
 /** The fields of an observation once a patch is applied, as checked by `observationIssues`. */
 export interface ObservationFields {

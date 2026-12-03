@@ -66,6 +66,16 @@ export const DexEntrySchema = Type.Object(
 );
 export type DexEntry = Static<typeof DexEntrySchema>;
 
+export const DexSchema = Type.Object(
+  {
+    /** Species seen, the most recently observed first. */
+    entries: Type.Array(DexEntrySchema),
+    total: Type.Integer({ minimum: 0 }),
+  },
+  { $id: 'Dex', additionalProperties: false },
+);
+export type Dex = Static<typeof DexSchema>;
+
 /**
  * Parses a `bbox` parameter. West must be less than east: a map that crosses the antimeridian
  * sends two requests.

@@ -2,7 +2,7 @@
   "name": "dexterite-server",
   "version": "0.0.0",
   "private": true,
-  "description": "Dext\u00e9rit\u00e9 API, webapp and shared domain package",
+  "description": "Dextérité API, webapp and shared domain package",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
@@ -15,7 +15,9 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "check:spdx": "node scripts/check-spdx.mjs"
+    "check:spdx": "node scripts/check-spdx.mjs",
+    "openapi": "pnpm --filter @dexterite/api openapi",
+    "check:openapi": "pnpm --filter @dexterite/api openapi --check"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
