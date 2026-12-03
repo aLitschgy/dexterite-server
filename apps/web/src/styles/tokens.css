@@ -1,0 +1,148 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/*
+ * Design tokens, mirroring the "Dextérité UI" Penpot file: palette sets (Catppuccin Mocha for
+ * the dark mode, Latte for the light mode, MIT), semantic colours per mode, and the base set
+ * (radius, spacing, type). A Penpot token "color.surface" is the variable --color-surface.
+ */
+
+:root {
+  --font-family-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.9375rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --font-size-3xl: 2rem;
+  --font-size-display: 4rem;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --shadow-overlay: 0 16px 40px rgb(0 0 0 / 0.35);
+  --shadow-float: 0 4px 16px rgb(0 0 0 / 0.25);
+
+  --duration-fast: 120ms;
+  --duration-medium: 200ms;
+
+  /* Breakpoint between the mobile and the desktop layouts (kept in sync with lib/media.ts). */
+  --layout-desktop: 900px;
+}
+
+/* Catppuccin Mocha */
+:root,
+[data-theme='dark'] {
+  --ctp-rosewater: #f5e0dc;
+  --ctp-flamingo: #f2cdcd;
+  --ctp-pink: #f5c2e7;
+  --ctp-mauve: #cba6f7;
+  --ctp-red: #f38ba8;
+  --ctp-maroon: #eba0ac;
+  --ctp-peach: #fab387;
+  --ctp-yellow: #f9e2af;
+  --ctp-green: #a6e3a1;
+  --ctp-teal: #94e2d5;
+  --ctp-sky: #89dceb;
+  --ctp-sapphire: #74c7ec;
+  --ctp-blue: #89b4fa;
+  --ctp-lavender: #b4befe;
+  --ctp-text: #cdd6f4;
+  --ctp-subtext1: #bac2de;
+  --ctp-subtext0: #a6adc8;
+  --ctp-overlay2: #9399b2;
+  --ctp-overlay1: #7f849c;
+  --ctp-overlay0: #6c7086;
+  --ctp-surface2: #585b70;
+  --ctp-surface1: #45475a;
+  --ctp-surface0: #313244;
+  --ctp-base: #1e1e2e;
+  --ctp-mantle: #181825;
+  --ctp-crust: #11111b;
+
+  --color-bg: var(--ctp-crust);
+  --color-surface-inset: var(--ctp-mantle);
+  --color-field: var(--ctp-mantle);
+  --color-on-accent: var(--ctp-crust);
+  --color-scrim: rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+/* Catppuccin Latte */
+[data-theme='light'] {
+  --ctp-rosewater: #dc8a78;
+  --ctp-flamingo: #dd7878;
+  --ctp-pink: #ea76cb;
+  --ctp-mauve: #8839ef;
+  --ctp-red: #d20f39;
+  --ctp-maroon: #e64553;
+  --ctp-peach: #fe640b;
+  --ctp-yellow: #df8e1d;
+  --ctp-green: #40a02b;
+  --ctp-teal: #179299;
+  --ctp-sky: #04a5e5;
+  --ctp-sapphire: #209fb5;
+  --ctp-blue: #1e66f5;
+  --ctp-lavender: #7287fd;
+  --ctp-text: #4c4f69;
+  --ctp-subtext1: #5c5f77;
+  --ctp-subtext0: #6c6f85;
+  --ctp-overlay2: #7c7f93;
+  --ctp-overlay1: #8c8fa1;
+  --ctp-overlay0: #9ca0b0;
+  --ctp-surface2: #acb0be;
+  --ctp-surface1: #bcc0cc;
+  --ctp-surface0: #ccd0da;
+  --ctp-base: #eff1f5;
+  --ctp-mantle: #e6e9ef;
+  --ctp-crust: #dce0e8;
+
+  --color-bg: var(--ctp-mantle);
+  --color-surface-inset: var(--ctp-crust);
+  --color-field: var(--ctp-base);
+  --color-on-accent: var(--ctp-base);
+  --color-scrim: rgb(17 17 27 / 0.35);
+  color-scheme: light;
+}
+
+/* Semantic colours: the same names in both modes. */
+:root {
+  --color-surface: var(--ctp-base);
+  --color-surface-hover: var(--ctp-surface0);
+  --color-border: var(--ctp-surface0);
+  --color-border-strong: var(--ctp-surface1);
+  --color-text: var(--ctp-text);
+  --color-text-muted: var(--ctp-subtext0);
+  --color-text-faint: var(--ctp-overlay1);
+  --color-inverse: var(--ctp-text);
+  --color-on-inverse: var(--ctp-base);
+  --color-accent: var(--ctp-mauve);
+  --color-danger: var(--ctp-red);
+  --color-success: var(--ctp-green);
+  --color-warning: var(--ctp-yellow);
+  --color-focus: var(--ctp-lavender);
+
+  /* Display groups (domain DISPLAY_GROUPS). */
+  --color-group-birds: var(--ctp-sky);
+  --color-group-mammals: var(--ctp-peach);
+  --color-group-insects: var(--ctp-yellow);
+  --color-group-reptiles: var(--ctp-green);
+  --color-group-amphibians: var(--ctp-teal);
+  --color-group-fishes: var(--ctp-sapphire);
+  --color-group-arachnids: var(--ctp-maroon);
+  --color-group-molluscs: var(--ctp-pink);
+  --color-group-other_invertebrates: var(--ctp-lavender);
+}

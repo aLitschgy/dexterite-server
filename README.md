@@ -114,3 +114,37 @@ pnpm check:openapi   # check that it is up to date
 - **Search**: active species whose common name in that language, or scientific name, matches
   (trigrams, without accents or case); exact names first, then prefixes, then similarity, then
   the most photographed species on GBIF.
+
+## Webapp
+
+React 19 + Vite, in `apps/web`. It talks to the API of the server it is served from (same
+origin, session cookie); `pnpm --filter @dexterite/web dev` proxies `/api` to the local API.
+
+| Path                    | Content                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| `src/styles/tokens.css` | Design tokens of the Penpot file "Dextérité UI", as CSS variables            |
+| `src/theme`             | Light (Catppuccin Latte) and dark (Mocha) themes; system by default          |
+| `src/i18n`              | i18next; English is the source locale (`locales/en.json`), French translated |
+| `src/api`               | API client and TanStack Query hooks                                          |
+| `src/ui`                | Components: buttons, fields, sheets, skeletons, "Coming soon" badge…         |
+| `src/features`          | Pages: login, dex, search and check-off, species, map, settings, credits     |
+
+- **Theme**: system, light or dark, kept in `localStorage` (`dexterite.theme`). An inline script
+  in `index.html` applies it before the first paint.
+- **Language**: the account setting, then the browser languages, among the languages translated
+  and enabled on the instance (`DEXTERITE_LANGUAGES`); English otherwise. Species names follow
+  it: without a name in that language, the scientific name is shown.
+- **Loading**: pages show skeletons while the server answers, after 150 ms (no flash on fast
+  answers); the pulse stops with `prefers-reduced-motion`.
+- **Not available yet**: photos (gallery upload, queue, identification), administration and
+  switching servers are shown muted, not interactive, with a "Coming soon" badge.
+- **Map**: MapLibre GL on OpenFreeMap tiles (OpenStreetMap data), loaded with the map page only.
+
+```sh
+pnpm test                        # includes the component tests (Vitest, jsdom)
+pnpm --filter @dexterite/web exec playwright install chromium   # once
+pnpm test:e2e                    # Playwright: mobile and desktop, dark and light
+```
+
+The end-to-end tests fake the API in the browser (`apps/web/e2e/fake-api.ts`): they need neither
+the API nor a database.

@@ -17,7 +17,8 @@
     "test": "vitest run",
     "check:spdx": "node scripts/check-spdx.mjs",
     "openapi": "pnpm --filter @dexterite/api openapi",
-    "check:openapi": "pnpm --filter @dexterite/api openapi --check"
+    "check:openapi": "pnpm --filter @dexterite/api openapi --check",
+    "test:e2e": "pnpm --filter @dexterite/web test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
