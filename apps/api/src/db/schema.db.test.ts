@@ -23,6 +23,7 @@ const COLUMNS: { [T in keyof Database]: Record<keyof Database[T], true> } = {
     iucn_status: true,
     photo_observations: true,
     text_embedding: true,
+    active: true,
   },
   taxon_name: {
     id: true,
@@ -33,6 +34,14 @@ const COLUMNS: { [T in keyof Database]: Record<keyof Database[T], true> } = {
     source: true,
     author: true,
     license: true,
+  },
+  dataset: { source: true, title: true, role: true, license: true, doi: true, url: true },
+  reference_release: {
+    id: true,
+    version: true,
+    format_version: true,
+    manifest: true,
+    imported_at: true,
   },
   app_user: {
     id: true,
@@ -162,6 +171,10 @@ describe('schema', () => {
   });
 
   it('keeps one preferred name per taxon and language', async () => {
+    await db
+      .insertInto('dataset')
+      .values({ source: 'wikidata', title: 'Wikidata', role: 'names', license: 'CC0-1.0' })
+      .execute();
     const name = { taxon_id: species, source: 'wikidata', license: 'CC0-1.0' } as const;
     await db
       .insertInto('taxon_name')

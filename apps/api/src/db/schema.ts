@@ -38,6 +38,8 @@ export interface TaxonTable {
   photo_observations: ColumnType<number, number | undefined, number>;
   /** pgvector literal, e.g. "[0.1,0.2,...]". */
   text_embedding: string | null;
+  /** false: absent from the last reference bundle, kept because it is observed. */
+  active: ColumnType<boolean, boolean | undefined, boolean>;
 }
 
 export interface TaxonNameTable {
@@ -49,6 +51,26 @@ export interface TaxonNameTable {
   source: string;
   author: string | null;
   license: NameLicense;
+}
+
+export type DatasetRole = 'taxonomy' | 'counts' | 'names';
+
+export interface DatasetTable {
+  /** Identifier; `taxon_name.source` refers to it. */
+  source: string;
+  title: string;
+  role: DatasetRole;
+  license: NameLicense | null;
+  doi: string | null;
+  url: string | null;
+}
+
+export interface ReferenceReleaseTable {
+  id: Generated<number>;
+  version: string;
+  format_version: number;
+  manifest: ColumnType<unknown, string, string>;
+  imported_at: Generated<Date>;
 }
 
 export interface AppUserTable {
@@ -94,6 +116,8 @@ export interface DexEntryView {
 export interface Database {
   taxon: TaxonTable;
   taxon_name: TaxonNameTable;
+  dataset: DatasetTable;
+  reference_release: ReferenceReleaseTable;
   app_user: AppUserTable;
   session: SessionTable;
   observation: ObservationTable;
@@ -104,6 +128,8 @@ export type Taxon = Selectable<TaxonTable>;
 export type NewTaxon = Insertable<TaxonTable>;
 export type TaxonName = Selectable<TaxonNameTable>;
 export type NewTaxonName = Insertable<TaxonNameTable>;
+export type Dataset = Selectable<DatasetTable>;
+export type ReferenceRelease = Selectable<ReferenceReleaseTable>;
 export type AppUser = Selectable<AppUserTable>;
 export type NewAppUser = Insertable<AppUserTable>;
 export type AppUserUpdate = Updateable<AppUserTable>;

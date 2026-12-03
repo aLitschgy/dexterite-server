@@ -39,4 +39,13 @@ None: identification runs in `dexterite-inference`.
 
 ## Datasets
 
-None yet.
+Not stored in this repository: loaded into the database from the reference bundle built by
+`dexterite-inference` (`import-reference`). The `dataset` table lists every credited source of
+the imported bundle, with its license and DOI.
+
+| Name                                             | Version                             | License                                       | URL                                    | Usage                                                     |
+| ------------------------------------------------ | ----------------------------------- | --------------------------------------------- | -------------------------------------- | --------------------------------------------------------- |
+| GBIF Backbone Taxonomy                           | 2023-08-28                          | CC-BY-4.0                                     | https://doi.org/10.15468/39omei        | Taxa and hierarchy (GBIF key as pivot identifier)         |
+| Wikidata                                         | snapshot of the bundle (2026-12-02) | CC0-1.0                                       | https://www.wikidata.org               | Common names (P1843 and labels), Wikidata items           |
+| GBIF vernacular names (Backbone source datasets) | with the Backbone                   | CC0-1.0 or CC-BY-4.0 per dataset, NC excluded | https://www.gbif.org                   | Fallback common names; each name keeps its source dataset |
+| GBIF.org occurrence counts                       | snapshot of the bundle (2026-12-02) | Counts only, no record redistributed          | https://www.gbif.org/occurrence/search | Species selection and search ranking                      |
