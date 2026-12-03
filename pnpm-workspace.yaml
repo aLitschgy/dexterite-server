@@ -1,3 +1,9 @@
 packages:
   - apps/*
   - packages/*
+
+# Install scripts of optional native modules (testcontainers' SSH support), not needed.
+allowBuilds:
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
