@@ -9,11 +9,12 @@ under MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BlueOak-1.0.0, MPL-2.0 a
 
 ## Runtime dependencies
 
-| Name      | Version | License | URL                                | Usage                         |
-| --------- | ------- | ------- | ---------------------------------- | ----------------------------- |
-| Fastify   | 5.12.8  | MIT     | https://github.com/fastify/fastify | HTTP API (`apps/api`)         |
-| React     | 19.3.1  | MIT     | https://github.com/facebook/react  | Webapp UI (`apps/web`)        |
-| React DOM | 19.3.1  | MIT     | https://github.com/facebook/react  | Webapp rendering (`apps/web`) |
+| Name      | Version | License | URL                                     | Usage                                             |
+| --------- | ------- | ------- | --------------------------------------- | ------------------------------------------------- |
+| Fastify   | 5.12.8  | MIT     | https://github.com/fastify/fastify      | HTTP API (`apps/api`)                             |
+| React     | 19.3.1  | MIT     | https://github.com/facebook/react       | Webapp UI (`apps/web`)                            |
+| React DOM | 19.3.1  | MIT     | https://github.com/facebook/react       | Webapp rendering (`apps/web`)                     |
+| TypeBox   | 1.4.7   | MIT     | https://github.com/sinclairzx81/typebox | Shared schemas and validation (`packages/domain`) |
 
 ## Development dependencies
 

@@ -1,4 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type {
+  ContentLicense,
+  DisplayGroup,
+  IucnStatus,
+  ObservationMethod,
+  PhotoLicense,
+  TaxonRank,
+} from '@dexterite/domain';
 import type { ColumnType, Generated, Insertable, Selectable, Updateable } from 'kysely';
 
 // Kysely types of the tables created by the migrations. Keep them in step with
@@ -9,21 +17,8 @@ type ReadOnly<T> = ColumnType<T, never, never>;
 /** A timestamp column with a default value. */
 type Timestamp = ColumnType<Date, Date | string | undefined, Date | string>;
 
-export type TaxonRank = 'kingdom' | 'phylum' | 'class' | 'order' | 'family' | 'genus' | 'species';
-export type DisplayGroup =
-  | 'amphibians'
-  | 'arachnids'
-  | 'birds'
-  | 'fishes'
-  | 'insects'
-  | 'mammals'
-  | 'molluscs'
-  | 'other_invertebrates'
-  | 'reptiles';
-export type IucnStatus = 'EX' | 'EW' | 'CR' | 'EN' | 'VU' | 'NT' | 'LC' | 'DD' | 'NE';
-export type NameLicense = 'CC0-1.0' | 'CC-BY-4.0' | 'CC-BY-SA-4.0';
-export type PhotoLicense = NameLicense | 'all-rights-reserved';
-export type ObservationMethod = 'manual' | 'photo';
+/** Licenses of imported names. */
+export type NameLicense = ContentLicense;
 
 export interface TaxonTable {
   id: Generated<number>;
