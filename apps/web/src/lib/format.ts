@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Dates in the UI language.
+
+export function formatDate(iso: string, language: string): string {
+  return new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(new Date(iso));
+}
+
+export function formatDateTime(iso: string, language: string): string {
+  return new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(iso),
+  );
+}
+
+export function formatNumber(value: number, language: string): string {
+  return new Intl.NumberFormat(language).format(value);
+}
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** The value of a datetime-local input for a date, in local time ("2026-12-03T09:30"). */
+export function toLocalInput(date: Date): string {
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
+  );
+}
+
+/** A datetime-local value (local time) as an ISO instant, or null when it is not a date. */
+export function fromLocalInput(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value)) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+/** First and last day (YYYY-MM-DD, UTC) of a dex period, relative to `now`. */
+export function periodRange(
+  period: 'all' | 'year' | 'month',
+  now: Date,
+): { from?: string; to?: string } {
+  const day = (date: Date) => date.toISOString().slice(0, 10);
+  if (period === 'year') return { from: `${now.getUTCFullYear()}-01-01`, to: day(now) };
+  if (period === 'month') {
+    return { from: day(new Date(now.getTime() - 29 * 24 * 60 * 60 * 1000)), to: day(now) };
+  }
+  return {};
+}

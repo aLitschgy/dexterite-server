@@ -25,6 +25,8 @@ export default defineConfig({
           hookTimeout: 120_000,
         },
       },
+      // Webapp components in jsdom (apps/web/vitest.config.ts).
+      'apps/web',
     ],
   },
 });

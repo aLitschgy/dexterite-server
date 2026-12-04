@@ -1,0 +1,238 @@
+{
+  "app": {
+    "name": "Dextérité",
+    "tagline": "Collect the animals you observe in the wild."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "saved": "Saved",
+    "retry": "Retry",
+    "back": "Back",
+    "loading": "Loading…",
+    "soon": "Coming soon",
+    "soonHint": "This feature is not available yet.",
+    "error": "Something went wrong.",
+    "networkError": "The server could not be reached. Check your connection.",
+    "notFound": "Nothing here.",
+    "optional": "optional"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "dex": "My dex",
+    "search": "Search",
+    "add": "Add",
+    "map": "Map",
+    "settings": "Settings",
+    "profile": "Profile menu"
+  },
+  "profile": {
+    "signedInAs": "Signed in as",
+    "settings": "Settings",
+    "credits": "Credits",
+    "admin": "Administration",
+    "logOut": "Log out"
+  },
+  "server": {
+    "label": "Server",
+    "connected": "Connected",
+    "change": "Change server",
+    "changeHint": "The web app always uses the server it is served from. Choosing a server will come with the mobile app."
+  },
+  "auth": {
+    "logInTitle": "Log in",
+    "signUpTitle": "Create an account",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least {{count}} characters. A passphrase works well.",
+    "logIn": "Log in",
+    "signUp": "Create account",
+    "toSignUp": "No account yet? Create one",
+    "toLogIn": "Already have an account? Log in",
+    "signupClosed": "This server does not accept new accounts.",
+    "errors": {
+      "invalidCredentials": "Wrong email or password.",
+      "emailTaken": "An account already uses this email.",
+      "rateLimited": "Too many attempts. Wait a minute and try again.",
+      "signupClosed": "This server does not accept new accounts.",
+      "email": "Enter a valid email address.",
+      "tooShort": "The password needs at least {{count}} characters.",
+      "sameAsEmail": "The password must differ from the email."
+    }
+  },
+  "groups": {
+    "all": "All",
+    "amphibians": "Amphibians",
+    "arachnids": "Arachnids",
+    "birds": "Birds",
+    "fishes": "Fishes",
+    "insects": "Insects",
+    "mammals": "Mammals",
+    "molluscs": "Molluscs",
+    "other_invertebrates": "Other invertebrates",
+    "reptiles": "Reptiles"
+  },
+  "ranks": {
+    "kingdom": "Kingdom",
+    "phylum": "Phylum",
+    "class": "Class",
+    "order": "Order",
+    "family": "Family",
+    "genus": "Genus",
+    "species": "Species"
+  },
+  "iucn": {
+    "EX": "Extinct",
+    "EW": "Extinct in the wild",
+    "CR": "Critically endangered",
+    "EN": "Endangered",
+    "VU": "Vulnerable",
+    "NT": "Near threatened",
+    "LC": "Least concern",
+    "DD": "Data deficient",
+    "NE": "Not evaluated"
+  },
+  "dex": {
+    "title": "My dex",
+    "species_one": "{{count}} species",
+    "species_other": "{{count}} species",
+    "speciesSeen": "species seen",
+    "filter": "Filter by group",
+    "period": "Period",
+    "periods": {
+      "all": "All time",
+      "year": "This year",
+      "month": "Last 30 days"
+    },
+    "emptyTitle": "Your dex is empty",
+    "emptyText": "Search for an animal you saw and check it off.",
+    "emptyFiltered": "No species in this group for this period.",
+    "firstSeen": "First seen {{date}}",
+    "lastSeen": "Last seen {{date}}",
+    "seenTimes_one": "Seen once",
+    "seenTimes_other": "Seen {{count}} times",
+    "queueBanner": "Photo identification is coming soon: you will be able to add several photos at once."
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search a species",
+    "placeholder": "Common or scientific name",
+    "minLength": "Type at least {{count}} characters.",
+    "noResults": "No species found for “{{query}}”.",
+    "matched": "Matched “{{name}}”",
+    "checkOff": "Check off",
+    "seen": "In your dex",
+    "results": "Results"
+  },
+  "add": {
+    "title": "Add an observation",
+    "byName": "Check off by name",
+    "byNameHint": "Search for the species and confirm",
+    "photos": "Choose photos",
+    "photosHint": "One or more photos from your gallery, identified on the server",
+    "camera": "Take a photo",
+    "cameraHint": "Only in the mobile app"
+  },
+  "checkOff": {
+    "title": "Check off {{name}}",
+    "observedAt": "Date and time",
+    "location": "Location",
+    "noLocation": "No location",
+    "useMyLocation": "Use my location",
+    "locating": "Locating…",
+    "locationDenied": "Your location is not available.",
+    "locationValue": "{{lat}}, {{lon}} (± {{precision}} m)",
+    "clearLocation": "Remove the location",
+    "notes": "Notes",
+    "submit": "Check off",
+    "done": "{{name}} is in your dex.",
+    "errors": {
+      "inFuture": "The date cannot be in the future.",
+      "tooEarly": "The date is too early.",
+      "notSpecies": "Only species can be checked off.",
+      "inactive": "This taxon is no longer in the reference."
+    }
+  },
+  "species": {
+    "classification": "Classification",
+    "status": "Conservation status",
+    "names": "Common names",
+    "noNames": "No common name in this language.",
+    "nameCredit": "{{source}} · {{license}}",
+    "photos": "Reference photos",
+    "photosSoon": "Reference photos with their credits will appear here.",
+    "observations": "My observations",
+    "noObservations": "You have not seen this species yet.",
+    "checkOff": "Check off",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this observation?",
+    "inactive": "This taxon is no longer in the reference data.",
+    "photoObservations": "{{formatted}} photographed observations on GBIF",
+    "manual": "Checked off by hand",
+    "photo": "From a photo",
+    "noLocation": "No location"
+  },
+  "map": {
+    "title": "Map",
+    "empty": "None of your observations has a location yet.",
+    "located_one": "{{count}} observation on the map",
+    "located_other": "{{count}} observations on the map",
+    "openSpecies": "Open species",
+    "attribution": "Map: OpenFreeMap, © OpenStreetMap contributors"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": "Language",
+    "languageAuto": "Browser language",
+    "languageHint": "Used for the interface and the species names.",
+    "observations": "Observations",
+    "photoLicense": "Default license of my photos",
+    "photoLicenseHint": "Applies to the photos you will add.",
+    "licenses": {
+      "CC0-1.0": "CC0 (public domain)",
+      "CC-BY-4.0": "CC BY 4.0",
+      "CC-BY-SA-4.0": "CC BY-SA 4.0",
+      "all-rights-reserved": "All rights reserved"
+    },
+    "server": "Server",
+    "account": "Account",
+    "email": "Email",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordChanged": "Password changed.",
+    "export": "Export my data",
+    "exportHint": "Your account and observations, as JSON.",
+    "delete": "Delete my account",
+    "deleteHint": "Your account and all your observations are deleted for good.",
+    "deleteConfirm": "Enter your password to delete your account",
+    "deleteButton": "Delete for good",
+    "about": "About",
+    "credits": "Data credits",
+    "source": "Source code (AGPL-3.0)",
+    "errors": {
+      "wrong": "Wrong password."
+    }
+  },
+  "credits": {
+    "title": "Credits",
+    "intro": "Species names and the taxonomy come from these open datasets.",
+    "release": "Reference data {{version}}, imported {{date}}",
+    "noRelease": "No reference data imported yet.",
+    "role": {
+      "taxonomy": "Taxonomy",
+      "counts": "Occurrence counts",
+      "names": "Common names"
+    },
+    "notRedistributed": "Not redistributed",
+    "app": "Interface: Catppuccin palette (MIT), Lucide icons (ISC), Inter (OFL-1.1)."
+  }
+}

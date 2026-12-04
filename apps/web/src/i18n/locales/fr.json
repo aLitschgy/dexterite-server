@@ -1,0 +1,237 @@
+{
+  "app": {
+    "tagline": "Collectionnez les animaux que vous observez dans la nature."
+  },
+  "common": {
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "loading": "Chargement…",
+    "soon": "Bientôt",
+    "soonHint": "Cette fonctionnalité n’est pas encore disponible.",
+    "error": "Une erreur est survenue.",
+    "networkError": "Le serveur est injoignable. Vérifiez votre connexion.",
+    "notFound": "Rien ici.",
+    "optional": "facultatif"
+  },
+  "nav": {
+    "main": "Navigation principale",
+    "dex": "Mon dex",
+    "search": "Recherche",
+    "add": "Ajouter",
+    "map": "Carte",
+    "settings": "Paramètres",
+    "profile": "Menu du profil"
+  },
+  "profile": {
+    "signedInAs": "Connecté en tant que",
+    "settings": "Paramètres",
+    "credits": "Crédits",
+    "admin": "Administration",
+    "logOut": "Se déconnecter"
+  },
+  "server": {
+    "label": "Serveur",
+    "connected": "Connecté",
+    "change": "Changer de serveur",
+    "changeHint": "L’app web utilise toujours le serveur qui la sert. Le choix du serveur viendra avec l’app mobile."
+  },
+  "auth": {
+    "logInTitle": "Connexion",
+    "signUpTitle": "Créer un compte",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins {{count}} caractères. Une phrase de passe convient bien.",
+    "logIn": "Se connecter",
+    "signUp": "Créer le compte",
+    "toSignUp": "Pas encore de compte ? Créez-en un",
+    "toLogIn": "Déjà un compte ? Connectez-vous",
+    "signupClosed": "Ce serveur n’accepte pas de nouveaux comptes.",
+    "errors": {
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "emailTaken": "Un compte utilise déjà cet e-mail.",
+      "rateLimited": "Trop de tentatives. Attendez une minute puis réessayez.",
+      "signupClosed": "Ce serveur n’accepte pas de nouveaux comptes.",
+      "email": "Saisissez une adresse e-mail valide.",
+      "tooShort": "Le mot de passe doit contenir au moins {{count}} caractères.",
+      "sameAsEmail": "Le mot de passe doit être différent de l’e-mail."
+    }
+  },
+  "groups": {
+    "all": "Tous",
+    "amphibians": "Amphibiens",
+    "arachnids": "Arachnides",
+    "birds": "Oiseaux",
+    "fishes": "Poissons",
+    "insects": "Insectes",
+    "mammals": "Mammifères",
+    "molluscs": "Mollusques",
+    "other_invertebrates": "Autres invertébrés",
+    "reptiles": "Reptiles"
+  },
+  "ranks": {
+    "kingdom": "Règne",
+    "phylum": "Embranchement",
+    "class": "Classe",
+    "order": "Ordre",
+    "family": "Famille",
+    "genus": "Genre",
+    "species": "Espèce"
+  },
+  "iucn": {
+    "EX": "Éteinte",
+    "EW": "Éteinte à l’état sauvage",
+    "CR": "En danger critique",
+    "EN": "En danger",
+    "VU": "Vulnérable",
+    "NT": "Quasi menacée",
+    "LC": "Préoccupation mineure",
+    "DD": "Données insuffisantes",
+    "NE": "Non évaluée"
+  },
+  "dex": {
+    "title": "Mon dex",
+    "species_one": "{{count}} espèce",
+    "species_other": "{{count}} espèces",
+    "speciesSeen": "espèces vues",
+    "filter": "Filtrer par groupe",
+    "period": "Période",
+    "periods": {
+      "all": "Depuis toujours",
+      "year": "Cette année",
+      "month": "30 derniers jours"
+    },
+    "emptyTitle": "Votre dex est vide",
+    "emptyText": "Cherchez un animal que vous avez vu et cochez-le.",
+    "emptyFiltered": "Aucune espèce de ce groupe sur cette période.",
+    "firstSeen": "Vue pour la première fois le {{date}}",
+    "lastSeen": "Vue pour la dernière fois le {{date}}",
+    "seenTimes_one": "Vue une fois",
+    "seenTimes_other": "Vue {{count}} fois",
+    "queueBanner": "L’identification par photo arrive bientôt : vous pourrez ajouter plusieurs photos d’un coup."
+  },
+  "search": {
+    "title": "Recherche",
+    "label": "Chercher une espèce",
+    "placeholder": "Nom commun ou scientifique",
+    "minLength": "Saisissez au moins {{count}} caractères.",
+    "noResults": "Aucune espèce trouvée pour « {{query}} ».",
+    "matched": "Trouvé via « {{name}} »",
+    "checkOff": "Cocher",
+    "seen": "Dans votre dex",
+    "results": "Résultats"
+  },
+  "add": {
+    "title": "Ajouter une observation",
+    "byName": "Cocher par nom",
+    "byNameHint": "Cherchez l’espèce et confirmez",
+    "photos": "Choisir des photos",
+    "photosHint": "Une ou plusieurs photos de votre galerie, identifiées sur le serveur",
+    "camera": "Prendre une photo",
+    "cameraHint": "Uniquement dans l’app mobile"
+  },
+  "checkOff": {
+    "title": "Cocher {{name}}",
+    "observedAt": "Date et heure",
+    "location": "Lieu",
+    "noLocation": "Pas de lieu",
+    "useMyLocation": "Utiliser ma position",
+    "locating": "Localisation…",
+    "locationDenied": "Votre position n’est pas disponible.",
+    "locationValue": "{{lat}}, {{lon}} (± {{precision}} m)",
+    "clearLocation": "Retirer le lieu",
+    "notes": "Notes",
+    "submit": "Cocher",
+    "done": "{{name}} est dans votre dex.",
+    "errors": {
+      "inFuture": "La date ne peut pas être dans le futur.",
+      "tooEarly": "La date est trop ancienne.",
+      "notSpecies": "Seules les espèces peuvent être cochées.",
+      "inactive": "Ce taxon n’est plus dans la référence."
+    }
+  },
+  "species": {
+    "classification": "Classification",
+    "status": "Statut de conservation",
+    "names": "Noms communs",
+    "noNames": "Pas de nom commun dans cette langue.",
+    "nameCredit": "{{source}} · {{license}}",
+    "photos": "Photos de référence",
+    "photosSoon": "Les photos de référence et leurs crédits apparaîtront ici.",
+    "observations": "Mes observations",
+    "noObservations": "Vous n’avez pas encore vu cette espèce.",
+    "checkOff": "Cocher",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer cette observation ?",
+    "inactive": "Ce taxon n’est plus dans les données de référence.",
+    "photoObservations": "{{formatted}} observations photographiées sur GBIF",
+    "manual": "Cochée à la main",
+    "photo": "Depuis une photo",
+    "noLocation": "Pas de lieu"
+  },
+  "map": {
+    "title": "Carte",
+    "empty": "Aucune de vos observations n’a encore de lieu.",
+    "located_one": "{{count}} observation sur la carte",
+    "located_other": "{{count}} observations sur la carte",
+    "openSpecies": "Voir l’espèce",
+    "attribution": "Carte : OpenFreeMap, © contributeurs OpenStreetMap"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "appearance": "Apparence",
+    "theme": "Thème",
+    "themes": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "language": "Langue",
+    "languageAuto": "Langue du navigateur",
+    "languageHint": "Utilisée pour l’interface et les noms d’espèces.",
+    "observations": "Observations",
+    "photoLicense": "Licence par défaut de mes photos",
+    "photoLicenseHint": "S’applique aux photos que vous ajouterez.",
+    "licenses": {
+      "CC0-1.0": "CC0 (domaine public)",
+      "CC-BY-4.0": "CC BY 4.0",
+      "CC-BY-SA-4.0": "CC BY-SA 4.0",
+      "all-rights-reserved": "Tous droits réservés"
+    },
+    "server": "Serveur",
+    "account": "Compte",
+    "email": "E-mail",
+    "changePassword": "Changer de mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "passwordChanged": "Mot de passe modifié.",
+    "export": "Exporter mes données",
+    "exportHint": "Votre compte et vos observations, en JSON.",
+    "delete": "Supprimer mon compte",
+    "deleteHint": "Votre compte et toutes vos observations sont supprimés définitivement.",
+    "deleteConfirm": "Saisissez votre mot de passe pour supprimer votre compte",
+    "deleteButton": "Supprimer définitivement",
+    "about": "À propos",
+    "credits": "Crédits des données",
+    "source": "Code source (AGPL-3.0)",
+    "errors": {
+      "wrong": "Mot de passe incorrect."
+    }
+  },
+  "credits": {
+    "title": "Crédits",
+    "intro": "Les noms d’espèces et la taxonomie viennent de ces jeux de données ouverts.",
+    "release": "Données de référence {{version}}, importées le {{date}}",
+    "noRelease": "Aucune donnée de référence importée.",
+    "role": {
+      "taxonomy": "Taxonomie",
+      "counts": "Nombres d’occurrences",
+      "names": "Noms communs"
+    },
+    "notRedistributed": "Non redistribué",
+    "app": "Interface : palette Catppuccin (MIT), icônes Lucide (ISC), Inter (OFL-1.1)."
+  }
+}
