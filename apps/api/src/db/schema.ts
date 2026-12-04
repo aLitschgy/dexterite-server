@@ -5,6 +5,7 @@ import type {
   DisplayGroup,
   IucnStatus,
   ObservationMethod,
+  Role,
   PhotoLicense,
   TaxonRank,
 } from '@dexterite/domain';
@@ -73,8 +74,23 @@ export interface AppUserTable {
   password_hash: string | null;
   locale: string | null;
   default_photo_license: ColumnType<PhotoLicense, PhotoLicense | undefined, PhotoLicense>;
+  role: ColumnType<Role, Role | undefined, Role>;
+  /** The invitation the account was created with; null for the first one. */
+  invitation_id: string | null;
   created_at: Generated<Date>;
   updated_at: ReadOnly<Date>;
+}
+
+export interface InvitationTable {
+  id: Generated<string>;
+  token: string;
+  note: string | null;
+  max_uses: number;
+  use_count: ColumnType<number, number | undefined, number>;
+  expires_at: ColumnType<Date, Date | string, Date | string>;
+  revoked_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>;
+  created_by: string | null;
+  created_at: Generated<Date>;
 }
 
 export interface SessionTable {
@@ -113,6 +129,7 @@ export interface Database {
   dataset: DatasetTable;
   reference_release: ReferenceReleaseTable;
   app_user: AppUserTable;
+  invitation: InvitationTable;
   session: SessionTable;
   observation: ObservationTable;
   dex_entry: DexEntryView;
@@ -127,6 +144,7 @@ export type ReferenceRelease = Selectable<ReferenceReleaseTable>;
 export type AppUser = Selectable<AppUserTable>;
 export type NewAppUser = Insertable<AppUserTable>;
 export type AppUserUpdate = Updateable<AppUserTable>;
+export type Invitation = Selectable<InvitationTable>;
 export type Session = Selectable<SessionTable>;
 export type Observation = Selectable<ObservationTable>;
 export type NewObservation = Insertable<ObservationTable>;

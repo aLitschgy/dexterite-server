@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest';
-import { fromLocalInput, periodRange, toLocalInput } from './format.ts';
+import { formatRelative, fromLocalInput, periodRange, toLocalInput } from './format.ts';
 
 describe('datetime-local values', () => {
   it('round-trips a local date', () => {
@@ -29,5 +29,19 @@ describe('periodRange', () => {
 
   it('covers 30 days, today included', () => {
     expect(periodRange('month', now)).toEqual({ from: '2026-11-04', to: '2026-12-03' });
+  });
+});
+
+describe('formatRelative', () => {
+  const now = new Date('2026-12-03T12:00:00Z');
+  const at = (ms: number) => new Date(now.getTime() + ms).toISOString();
+  const HOUR = 60 * 60 * 1000;
+
+  it('picks minutes, hours or days', () => {
+    expect(formatRelative(at(-5 * 60 * 1000), 'en', now)).toBe('5 minutes ago');
+    expect(formatRelative(at(3 * HOUR), 'en', now)).toBe('in 3 hours');
+    expect(formatRelative(at(5 * 24 * HOUR), 'en', now)).toBe('in 5 days');
+    expect(formatRelative(at(-24 * HOUR), 'en', now)).toBe('yesterday');
+    expect(formatRelative(at(2 * 24 * HOUR), 'fr', now)).toBe('après-demain');
   });
 });

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// What the avatar opens: settings, credits, administration (not available yet), log out.
+// What the avatar opens: settings, credits, administration (for admins), log out.
 import type { User } from '@dexterite/domain';
 import { Info, LogOut, Settings, Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,6 @@ import {
 } from 'react-aria-components';
 import { useNavigate } from 'react-router';
 import { useLogOut } from '../api/hooks.ts';
-import { SoonBadge } from '../ui/Soon.tsx';
 
 export function initials(email: string): string {
   const local = email.split('@', 1)[0] ?? '';
@@ -39,10 +38,10 @@ export function ProfileMenu({ user }: { user: User }) {
         <Menu
           className="menu"
           aria-label={t('nav.profile')}
-          disabledKeys={['admin']}
           onAction={(key) => {
             if (key === 'settings') void navigate('/settings');
             else if (key === 'credits') void navigate('/credits');
+            else if (key === 'admin') void navigate('/admin/users');
             else if (key === 'logout') {
               logOut.mutate(undefined, {
                 onSettled: () => {
@@ -65,11 +64,12 @@ export function ProfileMenu({ user }: { user: User }) {
               <Info aria-hidden size={18} />
               {t('profile.credits')}
             </MenuItem>
-            <MenuItem id="admin" className="menu__item" textValue={t('profile.admin')}>
-              <Shield aria-hidden size={18} />
-              {t('profile.admin')}
-              <SoonBadge />
-            </MenuItem>
+            {user.role === 'admin' && (
+              <MenuItem id="admin" className="menu__item" textValue={t('profile.admin')}>
+                <Shield aria-hidden size={18} />
+                {t('profile.admin')}
+              </MenuItem>
+            )}
           </MenuSection>
           <Separator className="menu__separator" />
           <MenuItem

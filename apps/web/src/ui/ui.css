@@ -28,11 +28,12 @@
   width: 100%;
 }
 .btn--primary {
-  background: var(--color-inverse);
-  color: var(--color-on-inverse);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
-.btn--primary[data-hovered] {
-  background: color-mix(in srgb, var(--color-inverse) 88%, var(--color-surface));
+.btn--primary[data-hovered],
+a.btn--primary:hover {
+  background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
 }
 .btn--secondary {
   background: var(--color-surface);

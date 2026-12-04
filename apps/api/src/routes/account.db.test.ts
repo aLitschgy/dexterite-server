@@ -125,4 +125,14 @@ describe('deletion', () => {
     // The observed taxon stays.
     expect(await t.taxonId(MAJOR)).toBeGreaterThan(0);
   });
+
+  it('keeps the last administrator, who could not be replaced', async () => {
+    const admin = await t.admin('only-admin@example.org');
+    const refused = await admin.delete('/api/v1/account', { password: PASSWORD });
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json()).toMatchObject({ error: 'lastAdmin' });
+
+    const other = await t.admin('second-admin@example.org');
+    expect((await other.delete('/api/v1/account', { password: PASSWORD })).statusCode).toBe(204);
+  });
 });

@@ -3,17 +3,22 @@ import { expect, test } from '@playwright/test';
 import { FakeApi } from './fake-api.ts';
 import { expectedTheme, isMobile, navigate } from './helpers.ts';
 
-test('signs up, checks off a species and finds it in the dex, on the species page and the map', async ({
+test('signs up with an invitation link, checks off a species and finds it in the dex, on the species page and the map', async ({
   page,
 }) => {
   const api = new FakeApi();
+  const invitation = api.addInvitation({ maxUses: 1 });
   await api.install(page);
   await page.context().grantPermissions(['geolocation']);
   await page.context().setGeolocation({ latitude: 48.85, longitude: 2.35 });
 
   await page.goto('/');
   await expect(page).toHaveURL(/\/login$/);
-  await page.getByRole('link', { name: 'No account yet? Create one' }).click();
+  await expect(
+    page.getByText('No account? Ask an administrator for an invitation link.'),
+  ).toBeVisible();
+  await page.goto(`/invite/${invitation.token}`);
+  await expect(page.getByText(/^You are invited to localhost/)).toBeVisible();
   await page.getByLabel('Email').fill('ada.lovelace@example.org');
   await page.getByLabel('Password').fill('correct horse battery');
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -68,16 +73,15 @@ test('shows the features that are not ready as coming soon', async ({ page }) =>
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: 'Profile menu' }).click();
-  await expect(page.getByRole('menuitem', { name: /Administration/ })).toHaveAttribute(
-    'aria-disabled',
-    'true',
-  );
+  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
+  // Administration is for administrators only.
+  await expect(page.getByRole('menuitem', { name: /Administration/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
 
   await page.goto('/settings');
-  await expect(page.locator('[aria-disabled="true"]', { hasText: 'Change server' })).toContainText(
-    'Coming soon',
-  );
+  // The web app always uses the server it is served from: it offers no way to change it.
+  await expect(page.getByText('Connected')).toBeVisible();
+  await expect(page.getByText('Change server')).toHaveCount(0);
 });
 
 test('follows the system theme before the first paint, and keeps the chosen theme', async ({
@@ -124,4 +128,83 @@ test('switches the interface to French, species names included', async ({ page }
   await navigate(page, 'Mon dex');
   // No French name for this species: its scientific name, in italics.
   await expect(page.locator('.species-card i', { hasText: 'Dryobates minor' })).toBeVisible();
+});
+
+test('sets up a new server: the first account is the administrator', async ({ page }) => {
+  const api = new FakeApi({ setupRequired: true });
+  await api.install(page);
+  await page.goto('/login');
+  await expect(page).toHaveURL(/\/setup$/);
+  await expect(page.getByRole('heading', { name: 'Set up your server' })).toBeVisible();
+  await page.getByLabel('Email').fill('admin@example.org');
+  await page.getByLabel('Password').fill('correct horse battery');
+  await page.getByRole('button', { name: 'Create administrator account' }).click();
+
+  await expect(page).toHaveURL(/\/admin\/users$/);
+  await expect(page.getByRole('heading', { name: 'Users', level: 1 })).toBeVisible();
+  await expect(page.getByRole('cell', { name: /^admin@example\.org/ })).toBeVisible();
+  expect(api.user?.role).toBe('admin');
+  await page.goto('/setup');
+  await expect(page).not.toHaveURL(/\/setup$/);
+});
+
+test('creates an invitation link, copies it and revokes it', async ({ page }) => {
+  const api = new FakeApi({ signedIn: true, role: 'admin' });
+  api.addInvitation({ note: 'Old link', maxUses: 1, useCount: 1 });
+  await api.install(page);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Profile menu' }).click();
+  await page.getByRole('menuitem', { name: 'Administration' }).click();
+  await expect(page).toHaveURL(/\/admin\/users$/);
+  await expect(page.getByText('No active invitation link')).toBeVisible();
+
+  // Actions on accounts are designed, not available yet.
+  await page.getByRole('button', { name: 'Actions for ada.lovelace@example.org' }).click();
+  await expect(page.getByRole('menuitem', { name: /Make administrator/ })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Create invitation link' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Create an invitation link' });
+  await dialog.getByRole('button', { name: /Increase/ }).click();
+  await dialog.getByRole('radio', { name: '30 days' }).click();
+  await dialog.getByLabel(/^Note/).fill('Birding club');
+  await dialog.getByRole('button', { name: 'Create link' }).click();
+
+  const ready = page.getByRole('dialog', { name: 'Invitation link ready' });
+  await expect(ready.getByText('11 sign-ups')).toBeVisible();
+  const url = await ready.getByLabel('Invitation link').inputValue();
+  expect(url).toMatch(/\/invite\/tok1/);
+  await ready.getByRole('button', { name: 'Copy' }).click();
+  await expect(page.getByText('Link copied')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
+  await ready.getByRole('button', { name: 'Done' }).click();
+
+  const row = page.getByRole('row', { name: /Birding club/ });
+  await expect(row).toContainText('0 / 11 uses');
+  await row.getByRole('button', { name: 'Revoke link' }).click();
+  await page
+    .getByRole('dialog', { name: 'Revoke this invitation link?' })
+    .getByRole('button', { name: 'Revoke link' })
+    .click();
+  await expect(page.getByText('Link revoked')).toBeVisible();
+  await expect(page.getByText('No active invitation link')).toBeVisible();
+  await page.getByRole('radio', { name: 'All' }).last().click();
+  await expect(page.getByRole('row', { name: /Birding club/ })).toContainText('Revoked');
+  await expect(page.getByRole('row', { name: /Old link/ })).toContainText('Used up');
+});
+
+test('says when an invitation link no longer works', async ({ page }) => {
+  const api = new FakeApi();
+  const revoked = api.addInvitation({ revokedAt: new Date().toISOString() });
+  await api.install(page);
+  await page.goto(`/invite/${revoked.token}`);
+  await expect(
+    page.getByRole('heading', { name: 'This invitation link no longer works' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Log in' }).click();
+  await expect(page).toHaveURL(/\/login$/);
 });

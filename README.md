@@ -79,7 +79,6 @@ embeddings are kept across imports. Each import is recorded in `reference_releas
 | `DEXTERITE_LANGUAGES`        | `en,fr`    | Available languages (ISO 639 codes); English is always included                    |
 | `DATABASE_URL`               | (required) | PostgreSQL connection string                                                       |
 | `DEXTERITE_MIGRATE_ON_START` | `true`     | Apply pending migrations at startup                                                |
-| `DEXTERITE_SIGNUP`           | `open`     | `open`: anyone can create an account; `closed`: no new accounts                    |
 | `DEXTERITE_SESSION_DAYS`     | `30`       | Days without activity after which a session expires                                |
 | `DEXTERITE_SECURE_COOKIES`   | `true`     | Send the session cookie over HTTPS only (browsers accept it on `http://localhost`) |
 | `DEXTERITE_TRUST_PROXY`      | `false`    | Trust `X-Forwarded-*` headers: set it behind a reverse proxy such as Traefik       |
@@ -95,13 +94,23 @@ pnpm openapi         # regenerate openapi.json
 pnpm check:openapi   # check that it is up to date
 ```
 
-| Area         | Routes                                                                                                                                 |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Accounts     | `POST /auth/signup`, `/auth/login`, `/auth/logout`; `GET`, `PATCH`, `DELETE /account`; `POST /account/password`; `GET /account/export` |
-| Taxa         | `GET /taxa/search?q=&lang=`, `GET /taxa/:id`                                                                                           |
-| Observations | `POST`, `GET /observations`; `GET`, `PATCH`, `DELETE /observations/:id`; `GET /dex?group=&from=&to=&bbox=`                             |
-| Instance     | `GET /instance` (languages, sign-up mode), `GET /credits`                                                                              |
+| Area         | Routes                                                                                                                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accounts     | `POST /setup`; `GET /invitations/:token`; `POST /auth/signup`, `/auth/login`, `/auth/logout`; `GET`, `PATCH`, `DELETE /account`; `POST /account/password`; `GET /account/export` |
+| Admin        | `GET /admin/users?q=&role=`; `GET`, `POST /admin/invitations`; `POST /admin/invitations/:id/revoke`                                                                              |
+| Taxa         | `GET /taxa/search?q=&lang=`, `GET /taxa/:id`                                                                                                                                     |
+| Observations | `POST`, `GET /observations`; `GET`, `PATCH`, `DELETE /observations/:id`; `GET /dex?group=&from=&to=&bbox=`                                                                       |
+| Instance     | `GET /instance` (languages, setup needed), `GET /credits`                                                                                                                        |
 
+- **Accounts**: nobody can sign up on their own. On first launch, while the database has no
+  account, the webapp opens a setup page that creates the first account, an administrator
+  (`POST /setup`, refused once an account exists). **Do not expose a server to the internet
+  before it is set up**: until then, whoever reaches it first becomes its administrator.
+  Administrators then create invitation links (`/invite/<token>`), usable a given number of
+  times (up to 1,000) until a date (up to a year ahead), and can revoke them. Sign-up needs a
+  link that still works; its uses are counted in the same statement, so two sign-ups cannot
+  take its last use. The last administrator cannot delete their account. Instances that had
+  accounts before invitations existed make their oldest account administrator.
 - **Sessions**: an opaque random token in an `HttpOnly`, `SameSite=Lax` cookie; the database
   stores only its SHA-256. A session expires after `DEXTERITE_SESSION_DAYS` days without use.
   Passwords are hashed with Argon2id. Writes from another origin are refused (`Origin` check).
@@ -127,7 +136,7 @@ origin, session cookie); `pnpm --filter @dexterite/web dev` proxies `/api` to th
 | `src/i18n`              | i18next; English is the source locale (`locales/en.json`), French translated |
 | `src/api`               | API client and TanStack Query hooks                                          |
 | `src/ui`                | Components: buttons, fields, sheets, skeletons, "Coming soon" badge…         |
-| `src/features`          | Pages: login, dex, search and check-off, species, map, settings, credits     |
+| `src/features`          | Pages: login, setup, sign-up, dex, search, species, map, settings, admin…    |
 
 - **Theme**: system, light or dark, kept in `localStorage` (`dexterite.theme`). An inline script
   in `index.html` applies it before the first paint.
@@ -136,8 +145,10 @@ origin, session cookie); `pnpm --filter @dexterite/web dev` proxies `/api` to th
   it: without a name in that language, the scientific name is shown.
 - **Loading**: pages show skeletons while the server answers, after 150 ms (no flash on fast
   answers); the pulse stops with `prefers-reduced-motion`.
-- **Not available yet**: photos (gallery upload, queue, identification), administration and
-  switching servers are shown muted, not interactive, with a "Coming soon" badge.
+- **Administration**: for administrators, from the profile menu: the users page (accounts,
+  invitation links). Account actions (roles, password reset, disabling, deletion) and the other
+  administration pages are not available yet.
+- **Not available yet**: photos (gallery upload, queue, identification) and switching servers are shown muted, not interactive, with a "Coming soon" badge.
 - **Map**: MapLibre GL on OpenFreeMap tiles (OpenStreetMap data), loaded with the map page only.
 
 ```sh

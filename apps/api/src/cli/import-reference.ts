@@ -1,18 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Usage: import-reference <bundle directory>. Loads a reference bundle built by
 // `dexterite export bundle` (dexterite-inference) into the database given by DATABASE_URL.
+import { resolve } from 'node:path';
 import pg from 'pg';
 import { BundleError, openBundle } from '../reference/bundle.ts';
 import { importBundle } from '../reference/import.ts';
 
-const directory = process.argv[2];
-if (!directory) {
+const argument = process.argv[2];
+if (!argument) {
   console.error('Usage: import-reference <bundle directory>');
   process.exit(2);
 }
+// `pnpm --filter` runs the script in apps/api: a relative path is meant from where the
+// command was typed, which pnpm gives in INIT_CWD.
+const directory = resolve(process.env.INIT_CWD ?? process.cwd(), argument);
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
-  console.error('DATABASE_URL is required');
+  console.error(
+    'DATABASE_URL is required, e.g. postgres://dexterite:dexterite@localhost:5432/dexterite',
+  );
   process.exit(2);
 }
 

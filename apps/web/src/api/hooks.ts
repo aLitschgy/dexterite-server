@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Server state through TanStack Query. Query keys carry the language: names depend on it.
 import {
+  type AdminUserQuery,
   type DexQuery,
+  type Instance,
   type Observation,
   type ObservationInput,
   SEARCH_QUERY_MIN_LENGTH,
@@ -28,6 +30,9 @@ export const keys = {
   dex: (query: DexQuery) => ['dex', query] as const,
   observations: (lang: string, taxonId?: number) =>
     ['observations', lang, taxonId ?? 'all'] as const,
+  invitation: (token: string) => ['invitation', token] as const,
+  adminUsers: (query: AdminUserQuery) => ['admin', 'users', query] as const,
+  invitations: (status: 'active' | 'all') => ['admin', 'invitations', status] as const,
 };
 
 /** Every query that depends on the user's observations. */
@@ -73,6 +78,35 @@ export function useLogIn() {
     onSuccess: (user) => {
       client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'instance' });
       client.setQueryData(keys.account, user);
+    },
+  });
+}
+
+/** Creates the first account, an administrator, on a new instance. */
+export function useSetUp() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: api.setUp,
+    onSuccess: (user) => {
+      client.setQueryData<Instance>(keys.instance, (instance) =>
+        instance ? { ...instance, setupRequired: false } : instance,
+      );
+      client.setQueryData(keys.account, user);
+    },
+  });
+}
+
+/** What the sign-up page knows about an invitation link; null when it does not work. */
+export function useInvitationPreview(token: string) {
+  return useQuery({
+    queryKey: keys.invitation(token),
+    queryFn: async ({ signal }) => {
+      try {
+        return await api.invitation(token, signal);
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
     },
   });
 }
@@ -189,5 +223,37 @@ export function useDeleteObservation() {
   return useMutation({
     mutationFn: (id: string) => api.deleteObservation(id),
     onSuccess: () => invalidateObservations(client),
+  });
+}
+
+export function useAdminUsers(query: AdminUserQuery) {
+  return useQuery({
+    queryKey: keys.adminUsers(query),
+    queryFn: ({ signal }) => api.adminUsers(query, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useInvitations(status: 'active' | 'all') {
+  return useQuery({
+    queryKey: keys.invitations(status),
+    queryFn: ({ signal }) => api.invitations(status, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useCreateInvitation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: api.createInvitation,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['admin', 'invitations'] }),
+  });
+}
+
+export function useRevokeInvitation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: api.revokeInvitation,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['admin', 'invitations'] }),
   });
 }

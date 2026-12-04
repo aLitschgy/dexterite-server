@@ -98,8 +98,9 @@ export const accountRoutes: FastifyPluginCallbackTypebox<RouteContext> = (
         tags: ['account'],
         summary: 'Delete the account and all its observations',
         security: SESSION,
+        description: 'Refused with 409 `lastAdmin` for the only administrator.',
         body: AccountDeletionSchema,
-        response: { 204: Type.Null(), ...errorResponses(400, 401, 429) },
+        response: { 204: Type.Null(), ...errorResponses(400, 401, 409, 429) },
       },
     },
     async (request, reply) => {

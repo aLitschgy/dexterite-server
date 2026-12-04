@@ -35,9 +35,7 @@
   },
   "server": {
     "label": "Serveur",
-    "connected": "Connecté",
-    "change": "Changer de serveur",
-    "changeHint": "L’app web utilise toujours le serveur qui la sert. Le choix du serveur viendra avec l’app mobile."
+    "connected": "Connecté"
   },
   "auth": {
     "logInTitle": "Connexion",
@@ -47,17 +45,146 @@
     "passwordHint": "Au moins {{count}} caractères. Une phrase de passe convient bien.",
     "logIn": "Se connecter",
     "signUp": "Créer le compte",
-    "toSignUp": "Pas encore de compte ? Créez-en un",
     "toLogIn": "Déjà un compte ? Connectez-vous",
-    "signupClosed": "Ce serveur n’accepte pas de nouveaux comptes.",
     "errors": {
       "invalidCredentials": "E-mail ou mot de passe incorrect.",
       "emailTaken": "Un compte utilise déjà cet e-mail.",
       "rateLimited": "Trop de tentatives. Attendez une minute puis réessayez.",
-      "signupClosed": "Ce serveur n’accepte pas de nouveaux comptes.",
       "email": "Saisissez une adresse e-mail valide.",
       "tooShort": "Le mot de passe doit contenir au moins {{count}} caractères.",
-      "sameAsEmail": "Le mot de passe doit être différent de l’e-mail."
+      "sameAsEmail": "Le mot de passe doit être différent de l’e-mail.",
+      "invitationInvalid": "Ce lien d'invitation ne fonctionne plus.",
+      "alreadySetUp": "Ce serveur est déjà initialisé. Connectez-vous.",
+      "lastAdmin": "Vous êtes le seul administrateur : votre compte ne peut pas être supprimé."
+    },
+    "noAccount": "Pas de compte ? Demandez un lien d'invitation à un administrateur.",
+    "emailHint": "Vous vous connecterez avec."
+  },
+  "setup": {
+    "chip": "Premier lancement",
+    "title": "Initialisez votre serveur",
+    "intro": "Aucun compte n'existe encore sur {{host}}. Créez le compte administrateur : il pourra ensuite inviter d'autres personnes.",
+    "submit": "Créer le compte administrateur",
+    "warning": "Cette page reste ouverte tant que le premier compte n'existe pas : n'exposez pas un serveur sur internet avant de l'avoir initialisé."
+  },
+  "invite": {
+    "invited": "Vous avez une invitation pour {{host}}",
+    "validUntil": "Lien valable jusqu'au {{date}}",
+    "intro": "Collectionnez les animaux que vous observez dans la nature.",
+    "invalidTitle": "Ce lien d'invitation ne fonctionne plus",
+    "invalidBody": "Il a expiré, atteint son nombre d'inscriptions ou été révoqué. Demandez un nouveau lien à la personne qui vous l'a envoyé."
+  },
+  "admin": {
+    "badge": "Admin",
+    "nav": "Administration",
+    "back": "Retour à mon dex",
+    "sections": {
+      "overview": "Vue d'ensemble",
+      "users": "Utilisateurs",
+      "reference": "Données de référence",
+      "instance": "Instance"
+    },
+    "users": {
+      "title": "Utilisateurs",
+      "subtitle_one": "{{formatted}} compte · inscription sur invitation uniquement",
+      "subtitle_other": "{{formatted}} comptes · inscription sur invitation uniquement",
+      "inviteOnly": "Inscription sur invitation uniquement",
+      "search": "Rechercher par e-mail",
+      "filter": "Filtrer les comptes",
+      "all": "Tous",
+      "admins": "Admins",
+      "disabled": "Désactivés",
+      "empty": "Aucun compte ne correspond.",
+      "columns": {
+        "account": "Compte",
+        "role": "Rôle",
+        "species": "Espèces",
+        "lastSeen": "Dernière visite",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "joined": "Compte créé le {{date}}",
+      "roles": {
+        "user": "Utilisateur",
+        "admin": "Admin"
+      },
+      "active": "Actif",
+      "range": "{{from}}–{{to}} sur {{total}}",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "actions": {
+        "label": "Actions pour {{email}}",
+        "makeAdmin": "Nommer administrateur",
+        "resetPassword": "Réinitialiser le mot de passe",
+        "disable": "Désactiver le compte",
+        "delete": "Supprimer le compte"
+      }
+    },
+    "invitations": {
+      "title": "Liens d'invitation",
+      "subtitle_one": "{{count}} actif · personne ne peut s'inscrire sans lien valide",
+      "subtitle_other": "{{count}} actifs · personne ne peut s'inscrire sans lien valide",
+      "only": "Personne ne peut s'inscrire sans lien valide",
+      "filter": "Filtrer les liens d'invitation",
+      "active": "Actifs",
+      "all": "Tous",
+      "emptyTitle": "Aucun lien d'invitation actif",
+      "emptyBody": "Créez-en un pour permettre à des personnes de s'inscrire.",
+      "columns": {
+        "link": "Lien",
+        "uses": "Utilisations",
+        "created": "Créé",
+        "expires": "Expire",
+        "status": "Statut"
+      },
+      "noNote": "Sans note",
+      "noteBy": "{{note}} · par {{email}}",
+      "usesValue_one": "{{used}} / {{count}} utilisation",
+      "usesValue_other": "{{used}} / {{count}} utilisations",
+      "expiredOn": "Expiré le {{date}}",
+      "statuses": {
+        "active": "Actif",
+        "usedUp": "Épuisé",
+        "expired": "Expiré",
+        "revoked": "Révoqué"
+      },
+      "new": "Créer un lien d'invitation",
+      "newTitle": "Créer un lien d'invitation",
+      "newIntro": "Toute personne qui a ce lien peut créer un compte sur {{host}}, jusqu'à ce qu'il expire ou qu'il n'ait plus d'utilisations.",
+      "uses": "Nombre d'inscriptions",
+      "usesHint_one": "personne peut utiliser ce lien",
+      "usesHint_other": "personnes peuvent utiliser ce lien",
+      "validity": "Valable",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "customDate": "Date personnalisée",
+      "expiresAt": "Expire le",
+      "expiresOn": "Expire le {{date}}",
+      "note": "Note",
+      "noteHint": "Visible des admins uniquement, pour se souvenir à qui le lien est destiné.",
+      "create": "Créer le lien",
+      "readyTitle": "Lien d'invitation prêt",
+      "readyIntro": "Envoyez-le aux personnes que vous invitez. Vous pourrez le copier à nouveau depuis le tableau des liens d'invitation.",
+      "link": "Lien d'invitation",
+      "copy": "Copier",
+      "copied": "Lien copié",
+      "copyFailed": "Le lien n'a pas pu être copié : sélectionnez-le et copiez-le à la main.",
+      "signUps_one": "{{count}} inscription",
+      "signUps_other": "{{count}} inscriptions",
+      "until": "Jusqu'au {{date}}",
+      "noteValue": "Note : {{note}}",
+      "warning": "Toute personne qui a ce lien peut créer un compte. Révoquez-le depuis le tableau s'il fuite.",
+      "another": "En créer un autre",
+      "done": "Terminé",
+      "revoke": "Révoquer le lien",
+      "revokeTitle": "Révoquer ce lien d'invitation ?",
+      "revokeBody": "Plus personne ne pourra s'inscrire avec. Les comptes déjà créés avec ce lien sont conservés.",
+      "revoked": "Lien révoqué",
+      "errors": {
+        "past": "Choisissez une date dans le futur.",
+        "tooFar": "Un lien peut être valable un an au plus.",
+        "notFound": "Ce lien n'existe plus."
+      }
     }
   },
   "groups": {

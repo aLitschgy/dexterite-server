@@ -16,14 +16,27 @@ export const PASSWORD_MAX_LENGTH = 256;
  */
 export const EMAIL_PATTERN = '^\\s*[^@\\s]+@[^@\\s]+\\s*$';
 
-export const CredentialsSchema = Type.Object(
-  {
-    email: Type.String({ pattern: EMAIL_PATTERN, maxLength: EMAIL_MAX_LENGTH }),
-    password: Type.String({ minLength: 1, maxLength: PASSWORD_MAX_LENGTH }),
-  },
-  { $id: 'Credentials', additionalProperties: false },
-);
+/** Admins manage accounts and invitations; the first account of an instance is one. */
+export const ROLES = ['user', 'admin'] as const;
+export type Role = (typeof ROLES)[number];
+
+const credentials = {
+  email: Type.String({ pattern: EMAIL_PATTERN, maxLength: EMAIL_MAX_LENGTH }),
+  password: Type.String({ minLength: 1, maxLength: PASSWORD_MAX_LENGTH }),
+};
+
+export const CredentialsSchema = Type.Object(credentials, {
+  $id: 'Credentials',
+  additionalProperties: false,
+});
 export type Credentials = Static<typeof CredentialsSchema>;
+
+/** Signing up needs an invitation token, from the link an admin shared. */
+export const SignUpSchema = Type.Object(
+  { ...credentials, invitation: Type.String({ minLength: 1, maxLength: 128 }) },
+  { $id: 'SignUp', additionalProperties: false },
+);
+export type SignUp = Static<typeof SignUpSchema>;
 
 export const UserSettingsSchema = Type.Object(
   {
@@ -48,6 +61,7 @@ export const UserSchema = Type.Object(
     email: Type.String(),
     locale: UserSettingsSchema.properties.locale,
     defaultPhotoLicense: PhotoLicenseSchema,
+    role: Type.Enum(ROLES),
     createdAt: Type.String({ format: 'date-time' }),
   },
   { $id: 'User', additionalProperties: false },

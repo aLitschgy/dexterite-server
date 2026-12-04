@@ -44,3 +44,16 @@ export function periodRange(
   }
   return {};
 }
+
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+/** "in 5 days", "yesterday", "3 hours ago": the unit follows the distance from `now`. */
+export function formatRelative(iso: string, language: string, now = new Date()): string {
+  const format = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
+  const diff = new Date(iso).getTime() - now.getTime();
+  if (Math.abs(diff) < HOUR_MS) return format.format(Math.round(diff / MINUTE_MS), 'minute');
+  if (Math.abs(diff) < DAY_MS) return format.format(Math.round(diff / HOUR_MS), 'hour');
+  return format.format(Math.round(diff / DAY_MS), 'day');
+}

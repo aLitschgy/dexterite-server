@@ -36,9 +36,7 @@
   },
   "server": {
     "label": "Server",
-    "connected": "Connected",
-    "change": "Change server",
-    "changeHint": "The web app always uses the server it is served from. Choosing a server will come with the mobile app."
+    "connected": "Connected"
   },
   "auth": {
     "logInTitle": "Log in",
@@ -48,17 +46,146 @@
     "passwordHint": "At least {{count}} characters. A passphrase works well.",
     "logIn": "Log in",
     "signUp": "Create account",
-    "toSignUp": "No account yet? Create one",
     "toLogIn": "Already have an account? Log in",
-    "signupClosed": "This server does not accept new accounts.",
     "errors": {
       "invalidCredentials": "Wrong email or password.",
       "emailTaken": "An account already uses this email.",
       "rateLimited": "Too many attempts. Wait a minute and try again.",
-      "signupClosed": "This server does not accept new accounts.",
       "email": "Enter a valid email address.",
       "tooShort": "The password needs at least {{count}} characters.",
-      "sameAsEmail": "The password must differ from the email."
+      "sameAsEmail": "The password must differ from the email.",
+      "invitationInvalid": "This invitation link no longer works.",
+      "alreadySetUp": "This server is already set up. Log in instead.",
+      "lastAdmin": "You are the only administrator: your account cannot be deleted."
+    },
+    "noAccount": "No account? Ask an administrator for an invitation link.",
+    "emailHint": "You will log in with it."
+  },
+  "setup": {
+    "chip": "First launch",
+    "title": "Set up your server",
+    "intro": "No account exists yet on {{host}}. Create the administrator account: it can then invite other people.",
+    "submit": "Create administrator account",
+    "warning": "This page stays open until the first account exists: do not expose a server to the internet before it is set up."
+  },
+  "invite": {
+    "invited": "You are invited to {{host}}",
+    "validUntil": "Link valid until {{date}}",
+    "intro": "Collect the animals you observe in the wild.",
+    "invalidTitle": "This invitation link no longer works",
+    "invalidBody": "It has expired, reached its number of sign-ups or been revoked. Ask the person who invited you for a new link."
+  },
+  "admin": {
+    "badge": "Admin",
+    "nav": "Administration",
+    "back": "Back to my dex",
+    "sections": {
+      "overview": "Overview",
+      "users": "Users",
+      "reference": "Reference data",
+      "instance": "Instance"
+    },
+    "users": {
+      "title": "Users",
+      "subtitle_one": "{{formatted}} account · sign-up by invitation only",
+      "subtitle_other": "{{formatted}} accounts · sign-up by invitation only",
+      "inviteOnly": "Sign-up by invitation only",
+      "search": "Search by email",
+      "filter": "Filter accounts",
+      "all": "All",
+      "admins": "Admins",
+      "disabled": "Disabled",
+      "empty": "No account matches.",
+      "columns": {
+        "account": "Account",
+        "role": "Role",
+        "species": "Species",
+        "lastSeen": "Last seen",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "joined": "Joined {{date}}",
+      "roles": {
+        "user": "User",
+        "admin": "Admin"
+      },
+      "active": "Active",
+      "range": "{{from}}–{{to}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next",
+      "actions": {
+        "label": "Actions for {{email}}",
+        "makeAdmin": "Make administrator",
+        "resetPassword": "Reset password",
+        "disable": "Disable account",
+        "delete": "Delete account"
+      }
+    },
+    "invitations": {
+      "title": "Invitation links",
+      "subtitle_one": "{{count}} active · nobody can sign up without a valid link",
+      "subtitle_other": "{{count}} active · nobody can sign up without a valid link",
+      "only": "Nobody can sign up without a valid link",
+      "filter": "Filter invitation links",
+      "active": "Active",
+      "all": "All",
+      "emptyTitle": "No active invitation link",
+      "emptyBody": "Create one to let people sign up.",
+      "columns": {
+        "link": "Link",
+        "uses": "Uses",
+        "created": "Created",
+        "expires": "Expires",
+        "status": "Status"
+      },
+      "noNote": "No note",
+      "noteBy": "{{note}} · by {{email}}",
+      "usesValue_one": "{{used}} / {{count}} use",
+      "usesValue_other": "{{used}} / {{count}} uses",
+      "expiredOn": "Expired {{date}}",
+      "statuses": {
+        "active": "Active",
+        "usedUp": "Used up",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      },
+      "new": "Create invitation link",
+      "newTitle": "Create an invitation link",
+      "newIntro": "Anyone with this link can create an account on {{host}}, until it expires or runs out of uses.",
+      "uses": "Number of sign-ups",
+      "usesHint_one": "person can use this link",
+      "usesHint_other": "people can use this link",
+      "validity": "Valid for",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "customDate": "Custom date",
+      "expiresAt": "Expires on",
+      "expiresOn": "Expires on {{date}}",
+      "note": "Note",
+      "noteHint": "Only admins see it, to remember who the link is for.",
+      "create": "Create link",
+      "readyTitle": "Invitation link ready",
+      "readyIntro": "Send it to the people you invite. You can copy it again from the invitation links table.",
+      "link": "Invitation link",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "copyFailed": "The link could not be copied: select it and copy it by hand.",
+      "signUps_one": "{{count}} sign-up",
+      "signUps_other": "{{count}} sign-ups",
+      "until": "Until {{date}}",
+      "noteValue": "Note: {{note}}",
+      "warning": "Anyone who has this link can create an account. Revoke it from the table if it leaks.",
+      "another": "Create another",
+      "done": "Done",
+      "revoke": "Revoke link",
+      "revokeTitle": "Revoke this invitation link?",
+      "revokeBody": "Nobody will be able to sign up with it any more. Accounts already created with it stay.",
+      "revoked": "Link revoked",
+      "errors": {
+        "past": "Choose a date in the future.",
+        "tooFar": "A link can be valid for one year at most.",
+        "notFound": "This link no longer exists."
+      }
     }
   },
   "groups": {
