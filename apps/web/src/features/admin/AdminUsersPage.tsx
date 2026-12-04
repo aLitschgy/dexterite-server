@@ -380,7 +380,7 @@ function InvitationsSection({ onInvite }: { onInvite: () => void }) {
   const activeCount = useInvitations('active').data?.length;
 
   return (
-    <section className="admin-section" aria-labelledby="admin-invitations-title">
+    <section id="invitations" className="admin-section" aria-labelledby="admin-invitations-title">
       <div className="admin-header">
         <div>
           <h2 id="admin-invitations-title">{t('admin.invitations.title')}</h2>

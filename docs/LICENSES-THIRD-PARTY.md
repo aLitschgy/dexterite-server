@@ -9,28 +9,28 @@ under MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BlueOak-1.0.0, MPL-2.0, 
 
 ## Runtime dependencies
 
-| Name                           | Version | License      | URL                                                      | Usage                                             |
-| ------------------------------ | ------- | ------------ | -------------------------------------------------------- | ------------------------------------------------- |
-| Fastify                        | 5.12.8  | MIT          | https://github.com/fastify/fastify                       | HTTP API (`apps/api`)                             |
-| React                          | 19.3.1  | MIT          | https://github.com/facebook/react                        | Webapp UI (`apps/web`)                            |
-| React DOM                      | 19.3.1  | MIT          | https://github.com/facebook/react                        | Webapp rendering (`apps/web`)                     |
-| TypeBox                        | 1.4.7   | MIT          | https://github.com/sinclairzx81/typebox                  | Shared schemas and validation (`packages/domain`) |
-| @fastify/cookie                | 11.1.5  | MIT          | https://github.com/fastify/fastify-cookie                | Session cookie (`apps/api`)                       |
-| @fastify/rate-limit            | 11.3.0  | MIT          | https://github.com/fastify/fastify-rate-limit            | Limits password attempts (`apps/api`)             |
-| @fastify/swagger               | 9.9.5   | MIT          | https://github.com/fastify/fastify-swagger               | OpenAPI document (`apps/api`)                     |
-| @fastify/type-provider-typebox | 6.3.0   | MIT          | https://github.com/fastify/fastify-type-provider-typebox | Route types from TypeBox schemas (`apps/api`)     |
-| @node-rs/argon2                | 2.2.2   | MIT          | https://github.com/napi-rs/node-rs                       | Password hashing, Argon2id (`apps/api`)           |
-| Kysely                         | 0.29.9  | MIT          | https://github.com/kysely-org/kysely                     | SQL query builder and migrations (`apps/api`)     |
-| pg (node-postgres)             | 8.23.1  | MIT          | https://github.com/brianc/node-postgres                  | PostgreSQL client (`apps/api`)                    |
-| pg-copy-streams                | 7.0.0   | MIT          | https://github.com/brianc/node-pg-copy-streams           | COPY of the reference bundle (`apps/api`)         |
-| React Router                   | 8.5.3   | MIT          | https://github.com/remix-run/react-router                | Webapp routing (`apps/web`)                       |
-| TanStack Query                 | 5.108.4 | MIT          | https://github.com/TanStack/query                        | Server state and caching (`apps/web`)             |
-| i18next                        | 27.2.10 | MIT          | https://github.com/i18next/i18next                       | Translations (`apps/web`)                         |
-| react-i18next                  | 18.0.3  | MIT          | https://github.com/i18next/react-i18next                 | React bindings of i18next (`apps/web`)            |
-| React Aria Components          | 1.23.0  | Apache-2.0   | https://github.com/adobe/react-spectrum                  | Accessible UI components (`apps/web`)             |
-| Lucide React                   | 1.87.0  | ISC          | https://github.com/lucide-icons/lucide                   | Icons (`apps/web`)                                |
-| @fontsource-variable/inter     | 5.3.0   | OFL-1.1      | https://github.com/fontsource/font-files                 | Inter font, self-hosted (`apps/web`)              |
-| MapLibre GL JS                 | 6.20.0  | BSD-3-Clause | https://github.com/maplibre/maplibre-gl-js               | Observation map (`apps/web`)                      |
+| Name                           | Version | License      | URL                                                      | Usage                                                                    |
+| ------------------------------ | ------- | ------------ | -------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Fastify                        | 5.12.8  | MIT          | https://github.com/fastify/fastify                       | HTTP API (`apps/api`)                                                    |
+| React                          | 19.3.1  | MIT          | https://github.com/facebook/react                        | Webapp UI (`apps/web`)                                                   |
+| React DOM                      | 19.3.1  | MIT          | https://github.com/facebook/react                        | Webapp rendering (`apps/web`)                                            |
+| TypeBox                        | 1.4.7   | MIT          | https://github.com/sinclairzx81/typebox                  | Shared schemas and validation (`packages/domain`)                        |
+| @fastify/cookie                | 11.1.5  | MIT          | https://github.com/fastify/fastify-cookie                | Session cookie (`apps/api`)                                              |
+| @fastify/rate-limit            | 11.3.0  | MIT          | https://github.com/fastify/fastify-rate-limit            | Limits password attempts (`apps/api`)                                    |
+| @fastify/swagger               | 9.9.5   | MIT          | https://github.com/fastify/fastify-swagger               | OpenAPI document (`apps/api`)                                            |
+| @fastify/type-provider-typebox | 6.3.0   | MIT          | https://github.com/fastify/fastify-type-provider-typebox | Route types from TypeBox schemas (`apps/api`)                            |
+| @node-rs/argon2                | 2.2.2   | MIT          | https://github.com/napi-rs/node-rs                       | Password hashing, Argon2id (`apps/api`)                                  |
+| Kysely                         | 0.29.9  | MIT          | https://github.com/kysely-org/kysely                     | SQL query builder and migrations (`apps/api`)                            |
+| pg (node-postgres)             | 8.23.1  | MIT          | https://github.com/brianc/node-postgres                  | PostgreSQL client (`apps/api`)                                           |
+| pg-copy-streams                | 7.0.0   | MIT          | https://github.com/brianc/node-pg-copy-streams           | COPY of the reference bundle (`apps/api`)                                |
+| React Router                   | 8.5.3   | MIT          | https://github.com/remix-run/react-router                | Webapp routing (`apps/web`)                                              |
+| TanStack Query                 | 5.108.4 | MIT          | https://github.com/TanStack/query                        | Server state and caching (`apps/web`)                                    |
+| i18next                        | 27.2.10 | MIT          | https://github.com/i18next/i18next                       | Translations (`apps/web`)                                                |
+| react-i18next                  | 18.0.3  | MIT          | https://github.com/i18next/react-i18next                 | React bindings of i18next (`apps/web`)                                   |
+| React Aria Components          | 1.23.0  | Apache-2.0   | https://github.com/adobe/react-spectrum                  | Accessible UI components (`apps/web`)                                    |
+| Lucide React                   | 1.87.0  | ISC          | https://github.com/lucide-icons/lucide                   | Icons (`apps/web`); the `dexterite` logo is derived from its `bird` icon |
+| @fontsource-variable/inter     | 5.3.0   | OFL-1.1      | https://github.com/fontsource/font-files                 | Inter font, self-hosted (`apps/web`)                                     |
+| MapLibre GL JS                 | 6.20.0  | BSD-3-Clause | https://github.com/maplibre/maplibre-gl-js               | Observation map (`apps/web`)                                             |
 
 ## Development dependencies
 

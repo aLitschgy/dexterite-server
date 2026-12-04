@@ -17,6 +17,10 @@ describe('first launch', () => {
     expect((await t.client().get('/api/v1/instance')).json()).toEqual({
       languages: ['en', 'fr'],
       setupRequired: true,
+      name: null,
+      contactEmail: null,
+      defaultLanguage: 'en',
+      version: '0.0.0',
     });
   });
 

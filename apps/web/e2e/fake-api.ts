@@ -2,9 +2,13 @@
 // An in-memory Dextérité API for the end-to-end tests, answered from page.route().
 // Types only: the e2e tests run without building the domain package.
 import type {
+  AdminOverview,
+  AdminReference,
   AdminUser,
   Dex,
   Instance,
+  InstanceSettings,
+  InstanceSettingsPatch,
   Invitation,
   InvitationInput,
   Observation,
@@ -68,11 +72,28 @@ export class FakeApi {
   invitations: Invitation[] = [];
   /** Accounts listed by the administration (the signed-in user aside). */
   others: AdminUser[] = [];
+  /** What the reverse geocoder answers. */
+  placeName: string | null = 'Bois de Vincennes, Paris';
+  settings: InstanceSettings = {
+    name: 'Les naturalistes du Val',
+    contactEmail: null,
+    sessionDays: 30,
+    defaultLanguage: 'en',
+    geocoderUrl: 'https://photon.example.org',
+    locked: { sessionDays: false, geocoderUrl: false },
+  };
   delay: number;
 
   constructor(options: FakeApiOptions = {}) {
     this.delay = options.delay ?? 0;
-    this.instance = { languages: ['en', 'fr'], setupRequired: options.setupRequired ?? false };
+    this.instance = {
+      languages: ['en', 'fr'],
+      setupRequired: options.setupRequired ?? false,
+      name: 'Les naturalistes du Val',
+      contactEmail: null,
+      defaultLanguage: 'en',
+      version: '1.0.0',
+    };
     if (options.signedIn) {
       this.user = {
         id: '01a23dbf-55ff-70a2-a53d-0564502db2ef',
@@ -140,6 +161,7 @@ export class FakeApi {
       locationPrecision: null,
       method: 'manual',
       notes: null,
+      placeName: location ? this.placeName : null,
       createdAt: now,
       updatedAt: now,
     };
@@ -184,6 +206,21 @@ export class FakeApi {
     const unauthenticated = () => json(401, { error: 'unauthenticated', message: 'No session' });
 
     if (method === 'GET' && path === '/instance') return json(200, this.instance);
+    if (method === 'GET' && path === '/credits') {
+      return json(200, {
+        release: { version: '2026-12-03', importedAt: '2026-12-03T10:00:00Z' },
+        datasets: [
+          {
+            source: 'gbif',
+            title: 'GBIF Backbone Taxonomy',
+            role: 'taxonomy',
+            license: 'CC-BY-4.0',
+            doi: '10.15468/39omei',
+            url: null,
+          },
+        ],
+      });
+    }
     if (method === 'POST' && path === '/setup') {
       if (!this.instance.setupRequired) {
         return json(409, { error: 'alreadySetUp', message: 'Already set up' });
@@ -230,6 +267,7 @@ export class FakeApi {
       return json(200, this.user);
     }
     if (method === 'GET' && path === '/dex') return json(200, this.dex());
+    if (method === 'GET' && path === '/places/reverse') return json(200, { name: this.placeName });
     if (method === 'GET' && path === '/taxa/search') {
       const q = (url.searchParams.get('q') ?? '').toLowerCase();
       const results = TAXA.filter((t) =>
@@ -279,7 +317,11 @@ export class FakeApi {
     if (method === 'POST' && path === '/observations') {
       const body = request.postDataJSON() as ObservationInput;
       const observation = this.addObservation(body.taxonId, body.location ?? null);
-      Object.assign(observation, { observedAt: body.observedAt, notes: body.notes ?? null });
+      Object.assign(observation, {
+        observedAt: body.observedAt,
+        notes: body.notes ?? null,
+        locationPrecision: body.locationPrecision ?? null,
+      });
       return json(201, observation);
     }
     const observationMatch = /^\/observations\/([\w-]+)$/.exec(path);
@@ -305,6 +347,90 @@ export class FakeApi {
         );
         return json(200, { items, total: items.length });
       }
+      if (method === 'GET' && path === '/admin/overview') {
+        const overview: AdminOverview = {
+          users: { total: this.others.length + 1, newThisMonth: 1 },
+          activeUsers: 1,
+          observations: { total: this.observations.length, thisMonth: this.observations.length },
+          invitations: {
+            active: this.invitations.filter((i) => this.refresh(i).status === 'active').length,
+            joinedLast30Days: 0,
+          },
+          reference: {
+            release: {
+              version: '2026-12-03',
+              formatVersion: 1,
+              importedAt: '2026-12-03T10:00:00Z',
+              changes: { inserted: 41233, updated: 0, deactivated: 0, deleted: 0 },
+            },
+            species: 41233,
+            commonNames: 128540,
+            datasets: 3,
+          },
+          version: {
+            app: '1.0.0',
+            api: 'v1',
+            database: '0004_instance_settings',
+            referenceFormat: 1,
+          },
+          recentUsers: [],
+        };
+        return json(200, overview);
+      }
+      if (method === 'GET' && path === '/admin/reference') {
+        const release = {
+          version: '2026-12-03',
+          formatVersion: 1,
+          importedAt: '2026-12-03T10:00:00Z',
+          changes: { inserted: 214, updated: 37, deactivated: 2, deleted: 0 },
+        };
+        const reference: AdminReference = {
+          current: release,
+          counts: {
+            species: 41233,
+            taxa: 52118,
+            commonNames: 128540,
+            languages: 14,
+            inactiveObserved: 2,
+          },
+          history: [
+            release,
+            {
+              version: '2026-06-02',
+              formatVersion: 1,
+              importedAt: '2026-06-03T10:00:00Z',
+              changes: { inserted: 51904, updated: 0, deactivated: 0, deleted: 0 },
+            },
+          ],
+          updateAvailable: false,
+        };
+        return json(200, reference);
+      }
+      if (method === 'GET' && path === '/admin/instance') return json(200, this.settings);
+      if (method === 'PATCH' && path === '/admin/instance') {
+        const patch = request.postDataJSON() as InstanceSettingsPatch;
+        const blank = (value: string | null | undefined, current: string | null) =>
+          value === undefined
+            ? current
+            : value === null || value.trim() === ''
+              ? null
+              : value.trim();
+        this.settings = {
+          ...this.settings,
+          name: blank(patch.name, this.settings.name),
+          contactEmail: blank(patch.contactEmail, this.settings.contactEmail),
+          geocoderUrl: blank(patch.geocoderUrl, this.settings.geocoderUrl),
+          sessionDays: patch.sessionDays ?? this.settings.sessionDays,
+          defaultLanguage: patch.defaultLanguage ?? this.settings.defaultLanguage,
+        };
+        this.instance = {
+          ...this.instance,
+          name: this.settings.name,
+          contactEmail: this.settings.contactEmail,
+          defaultLanguage: this.settings.defaultLanguage,
+        };
+        return json(200, this.settings);
+      }
       if (method === 'GET' && path === '/admin/invitations') {
         const all = this.invitations.map((i) => this.refresh(i));
         const active = url.searchParams.get('status') === 'active';
@@ -326,21 +452,6 @@ export class FakeApi {
         invitation.revokedAt ??= new Date().toISOString();
         return json(200, this.refresh(invitation));
       }
-    }
-    if (method === 'GET' && path === '/credits') {
-      return json(200, {
-        release: { version: '2026-12-03', importedAt: '2026-12-03T10:00:00Z' },
-        datasets: [
-          {
-            source: 'gbif',
-            title: 'GBIF Backbone Taxonomy',
-            role: 'taxonomy',
-            license: 'CC-BY-4.0',
-            doi: '10.15468/39omei',
-            url: null,
-          },
-        ],
-      });
     }
     return json(404, { error: 'notFound', message: `No fake route for ${method} ${path}` });
   }

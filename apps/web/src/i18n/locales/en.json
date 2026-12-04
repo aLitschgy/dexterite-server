@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Dextérité",
-    "tagline": "Collect the animals you observe in the wild."
+    "tagline": "Collect the animals you observe in the wild.",
+    "wordmark": "dextérité"
   },
   "common": {
     "cancel": "Cancel",
@@ -22,24 +23,28 @@
     "main": "Main navigation",
     "dex": "My dex",
     "search": "Search",
-    "add": "Add",
+    "add": "Check off",
     "map": "Map",
     "settings": "Settings",
-    "profile": "Profile menu"
+    "profile": "Profile menu",
+    "dexShort": "Dex",
+    "themeDark": "Switch to the dark theme",
+    "themeLight": "Switch to the light theme"
   },
   "profile": {
-    "signedInAs": "Signed in as",
     "settings": "Settings",
     "credits": "Credits",
     "admin": "Administration",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "export": "Export my data",
+    "summary_one": "{{formatted}} species · {{host}}",
+    "summary_other": "{{formatted}} species · {{host}}"
   },
   "server": {
     "label": "Server",
     "connected": "Connected"
   },
   "auth": {
-    "logInTitle": "Log in",
     "signUpTitle": "Create an account",
     "email": "Email",
     "password": "Password",
@@ -59,7 +64,11 @@
       "lastAdmin": "You are the only administrator: your account cannot be deleted."
     },
     "noAccount": "No account? Ask an administrator for an invitation link.",
-    "emailHint": "You will log in with it."
+    "emailHint": "You will log in with it.",
+    "welcome": "Welcome back",
+    "welcomeIntro": "Log in to keep filling your dex.",
+    "headline1": "Every species you meet,",
+    "headline2": "in your own dex."
   },
   "setup": {
     "chip": "First launch",
@@ -186,6 +195,94 @@
         "tooFar": "A link can be valid for one year at most.",
         "notFound": "This link no longer exists."
       }
+    },
+    "overview": {
+      "users": "Users",
+      "activeUsers": "Active users",
+      "observations": "Observations",
+      "species": "Species",
+      "newThisMonth": "+{{formatted}} this month",
+      "last30Days": "last 30 days",
+      "thisMonth": "{{formatted}} this month",
+      "inReference": "in the reference",
+      "invitations": "Invitations",
+      "activeLinks_one": "active link",
+      "activeLinks_other": "active links",
+      "joined_one": "{{formatted}} person joined with a link in the last 30 days. Nobody can sign up without one.",
+      "joined_other": "{{formatted}} people joined with a link in the last 30 days. Nobody can sign up without one.",
+      "manageInvitations": "Manage invitations",
+      "version": "Version",
+      "publicApi": "public API",
+      "database": "database",
+      "referenceFormat": "reference format",
+      "recent": "Recent accounts",
+      "seeAll": "See all users",
+      "manage": "Manage",
+      "activeCount": "{{formatted}} active"
+    },
+    "reference": {
+      "subtitle": "Taxonomy and common names used by search and the dex",
+      "current": "Current release",
+      "format": "Format {{version}}",
+      "species": "species",
+      "taxa": "taxa",
+      "commonNames": "common names",
+      "languages": "languages",
+      "datasets": "datasets",
+      "imported": "imported {{date}}",
+      "inactive_one": "{{formatted}} observed taxon kept inactive",
+      "inactive_other": "{{formatted}} observed taxa kept inactive",
+      "none": "No reference data imported yet.",
+      "update": "Update",
+      "updateTitle": "Update the reference data",
+      "updateText": "Downloads the latest release of species and common names (GBIF, Wikidata) and imports it in one transaction. Observations are kept: a species that leaves the sources stays, marked inactive.",
+      "check": "Check for updates",
+      "soonTooltip": "Coming soon. Updating will download the reference release published with Dextérité and import it here, without stopping the server or touching anyone's observations.",
+      "updating": "Updating to {{version}}…",
+      "updatingHint": "This can take a minute. Search and the dex keep the current data until the import is done.",
+      "datasetsTitle": "Datasets · credited in the app",
+      "history": "History",
+      "columns": {
+        "source": "Source",
+        "role": "Role",
+        "license": "License",
+        "reference": "Reference",
+        "version": "Version",
+        "imported": "Imported",
+        "changes": "Changes"
+      },
+      "firstImport": "First import",
+      "inserted": "+{{formatted}} taxa",
+      "updated": "{{formatted}} updated",
+      "keptInactive": "{{formatted}} kept inactive",
+      "removed": "{{formatted}} removed"
+    },
+    "instance": {
+      "subtitle": "What people see when they connect to this server",
+      "identity": "Identity",
+      "name": "Name",
+      "nameHint": "Shown on the login page, and on the server screen of the mobile app.",
+      "unnamed": "No name",
+      "contactEmail": "Contact email",
+      "access": "Access",
+      "sessions": "Sessions",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "defaultLanguage": "Default language",
+      "defaultLanguageHint": "Used when the browser language is not supported.",
+      "placeNames": "Place names",
+      "geocoder": "Reverse geocoder",
+      "geocoderHint": "Turns the position of an observation into a place name. Photon-compatible; prefer one you host, as it receives the positions. Leave empty to show coordinates. DEXTERITE_GEOCODER_URL, when set, takes precedence.",
+      "off": "Off",
+      "locked": "Set by {{variable}} on the server.",
+      "save": "Save changes",
+      "errors": {
+        "email": "Enter a valid email address.",
+        "url": "Enter an http or https address.",
+        "unsupported": "This language is not enabled on the server.",
+        "locked": "Set by an environment variable on the server.",
+        "tooLong": "Too long."
+      }
     }
   },
   "groups": {
@@ -224,89 +321,117 @@
     "title": "My dex",
     "species_one": "{{count}} species",
     "species_other": "{{count}} species",
-    "speciesSeen": "species seen",
     "filter": "Filter by group",
     "period": "Period",
     "periods": {
       "all": "All time",
       "year": "This year",
-      "month": "Last 30 days"
+      "month": "This month"
     },
     "emptyTitle": "Your dex is empty",
     "emptyText": "Search for an animal you saw and check it off.",
     "emptyFiltered": "No species in this group for this period.",
-    "firstSeen": "First seen {{date}}",
-    "lastSeen": "Last seen {{date}}",
     "seenTimes_one": "Seen once",
     "seenTimes_other": "Seen {{count}} times",
-    "queueBanner": "Photo identification is coming soon: you will be able to add several photos at once."
+    "speciesUnit_one": "species",
+    "speciesUnit_other": "species",
+    "thisMonth": "+{{count}} this month",
+    "groupCount_one": "{{count}} group",
+    "groupCount_other": "{{count}} groups",
+    "since": "since {{date}}",
+    "observations_one": "{{formatted}} observation",
+    "observations_other": "{{formatted}} observations",
+    "byGroup": "Species by group",
+    "inMapArea": "In map area",
+    "inMapAreaHint": "Open the map first: this filter uses the area you looked at last."
   },
   "search": {
-    "title": "Search",
+    "title": "Check off a species",
     "label": "Search a species",
     "placeholder": "Common or scientific name",
     "minLength": "Type at least {{count}} characters.",
     "noResults": "No species found for “{{query}}”.",
     "matched": "Matched “{{name}}”",
-    "checkOff": "Check off",
     "seen": "In your dex",
-    "results": "Results"
+    "results": "Results",
+    "checkOffName": "Check off {{name}}",
+    "count_one": "{{formatted}} result · {{names}} names and scientific names",
+    "count_other": "{{formatted}} results · {{names}} names and scientific names"
   },
   "add": {
-    "title": "Add an observation",
-    "byName": "Check off by name",
-    "byNameHint": "Search for the species and confirm",
+    "title": "Check off a species",
+    "byName": "Search by name",
+    "byNameHint": "Common or scientific name",
     "photos": "Choose photos",
-    "photosHint": "One or more photos from your gallery, identified on the server",
-    "camera": "Take a photo",
-    "cameraHint": "Only in the mobile app"
+    "photosHint": "One or more · each one is identified",
+    "note": "Suggestions only: you always confirm the species."
   },
   "checkOff": {
     "title": "Check off {{name}}",
-    "observedAt": "Date and time",
-    "location": "Location",
+    "observedAt": "When",
+    "location": "Where",
     "noLocation": "No location",
-    "useMyLocation": "Use my location",
+    "useMyLocation": "Use my position",
     "locating": "Locating…",
     "locationDenied": "Your location is not available.",
-    "locationValue": "{{lat}}, {{lon}} (± {{precision}} m)",
     "clearLocation": "Remove the location",
     "notes": "Notes",
-    "submit": "Check off",
+    "submit": "Add to my dex",
     "done": "{{name}} is in your dex.",
     "errors": {
       "inFuture": "The date cannot be in the future.",
       "tooEarly": "The date is too early.",
       "notSpecies": "Only species can be checked off.",
       "inactive": "This taxon is no longer in the reference."
+    },
+    "mapLabel": "Map: click where you saw it",
+    "noLocationMap": "No location: click the map or use your position.",
+    "precision": "Precision",
+    "precisionValue": "{{precision}}",
+    "precisions": {
+      "10": "10 m",
+      "100": "100 m",
+      "1000": "1 km"
     }
   },
   "species": {
     "classification": "Classification",
     "status": "Conservation status",
-    "names": "Common names",
+    "names": "Names",
     "noNames": "No common name in this language.",
     "nameCredit": "{{source}} · {{license}}",
-    "photos": "Reference photos",
-    "photosSoon": "Reference photos with their credits will appear here.",
     "observations": "My observations",
     "noObservations": "You have not seen this species yet.",
     "checkOff": "Check off",
     "delete": "Delete",
-    "deleteConfirm": "Delete this observation?",
     "inactive": "This taxon is no longer in the reference data.",
     "photoObservations": "{{formatted}} photographed observations on GBIF",
     "manual": "Checked off by hand",
     "photo": "From a photo",
-    "noLocation": "No location"
+    "noLocation": "No location",
+    "firstSeen": "First seen",
+    "observationsCount": "Observations",
+    "lastOn": "last on {{date}}",
+    "notSeen": "not seen yet",
+    "checkOffAgain": "Check off again",
+    "viewOnMap": "View on map",
+    "mapLabel": "Map of my observations of this species",
+    "preferred": "Preferred",
+    "iucn": "IUCN · {{status}}",
+    "method": "How"
   },
   "map": {
-    "title": "Map",
+    "title": "My map",
     "empty": "None of your observations has a location yet.",
     "located_one": "{{count}} observation on the map",
     "located_other": "{{count}} observations on the map",
-    "openSpecies": "Open species",
-    "attribution": "Map: OpenFreeMap, © OpenStreetMap contributors"
+    "search": "Search my species",
+    "summary_one": "{{formatted}} species in this area · {{total}} in total",
+    "summary_other": "{{formatted}} species in this area · {{total}} in total",
+    "inThisArea": "In this area",
+    "noneInArea": "No species in this area with these filters.",
+    "itemMeta_one": "{{count}} observation · last {{date}}",
+    "itemMeta_other": "{{count}} observations · last {{date}}"
   },
   "settings": {
     "title": "Settings",
@@ -319,10 +444,7 @@
     },
     "language": "Language",
     "languageAuto": "Browser language",
-    "languageHint": "Used for the interface and the species names.",
-    "observations": "Observations",
     "photoLicense": "Default license of my photos",
-    "photoLicenseHint": "Applies to the photos you will add.",
     "licenses": {
       "CC0-1.0": "CC0 (public domain)",
       "CC-BY-4.0": "CC BY 4.0",
@@ -337,17 +459,20 @@
     "newPassword": "New password",
     "passwordChanged": "Password changed.",
     "export": "Export my data",
-    "exportHint": "Your account and observations, as JSON.",
     "delete": "Delete my account",
     "deleteHint": "Your account and all your observations are deleted for good.",
     "deleteConfirm": "Enter your password to delete your account",
     "deleteButton": "Delete for good",
     "about": "About",
-    "credits": "Data credits",
+    "credits": "Credits",
     "source": "Source code (AGPL-3.0)",
     "errors": {
       "wrong": "Wrong password."
-    }
+    },
+    "preferences": "Preferences",
+    "administration": "Administration",
+    "manageServer": "Manage this server",
+    "appVersion": "Dextérité {{version}}"
   },
   "credits": {
     "title": "Credits",

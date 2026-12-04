@@ -78,6 +78,8 @@ export const ObservationSchema = Type.Object(
     locationPrecision: observationFields.locationPrecision,
     method: Type.Enum(OBSERVATION_METHODS),
     notes: observationFields.notes,
+    /** Name of the place, from the reverse geocoder of the instance; null without one. */
+    placeName: nullable(Type.String()),
     createdAt: Type.String({ format: 'date-time' }),
     updatedAt: Type.String({ format: 'date-time' }),
   },

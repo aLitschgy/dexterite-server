@@ -2,7 +2,14 @@
 // API answers used by the component tests.
 import type { Dex, DexEntry, Instance, TaxonSummary, User } from '@dexterite/domain';
 
-export const instance: Instance = { languages: ['en', 'fr'], setupRequired: false };
+export const instance: Instance = {
+  languages: ['en', 'fr'],
+  setupRequired: false,
+  name: 'Les naturalistes du Val',
+  contactEmail: null,
+  defaultLanguage: 'en',
+  version: '1.0.0',
+};
 
 export const user: User = {
   id: '01a23dbf-55ff-70a2-a53d-0564502db2ef',

@@ -13,7 +13,9 @@ describe('loadConfig', () => {
       languages: ['en', 'fr'],
       databaseUrl: DATABASE_URL,
       migrateOnStart: true,
-      sessionDays: 30,
+      sessionDays: null,
+      geocoderUrl: null,
+      version: '0.0.0',
       secureCookies: true,
       trustProxy: false,
     });
@@ -28,9 +30,13 @@ describe('loadConfig', () => {
       DEXTERITE_SESSION_DAYS: '7',
       DEXTERITE_SECURE_COOKIES: 'no',
       DEXTERITE_TRUST_PROXY: '1',
+      DEXTERITE_GEOCODER_URL: 'https://photon.example.org/',
+      DEXTERITE_VERSION: '1.2.3',
     });
     expect(config).toMatchObject({
       sessionDays: 7,
+      geocoderUrl: 'https://photon.example.org',
+      version: '1.2.3',
       secureCookies: false,
       trustProxy: true,
     });
@@ -45,6 +51,10 @@ describe('loadConfig', () => {
       /DEXTERITE_MIGRATE_ON_START/,
     );
     expect(() => loadConfig({ DATABASE_URL, DEXTERITE_SESSION_DAYS: '0' })).toThrow(/SESSION/);
+    expect(() => loadConfig({ DATABASE_URL, DEXTERITE_SESSION_DAYS: '400' })).toThrow(/SESSION/);
+    expect(() => loadConfig({ DATABASE_URL, DEXTERITE_GEOCODER_URL: 'ftp://x' })).toThrow(
+      /GEOCODER/,
+    );
   });
 
   it('requires a database URL', () => {

@@ -55,3 +55,44 @@ export function bounds(collection: PointCollection): [number, number, number, nu
   }
   return [west, south, east, north];
 }
+
+export interface AreaSpecies {
+  taxon: Observation['taxon'];
+  count: number;
+  lastObservedAt: string;
+}
+
+/** Species with located observations inside a box, the most recently seen first. */
+export function speciesInArea(
+  observations: readonly Observation[],
+  box: { west: number; south: number; east: number; north: number } | null,
+): AreaSpecies[] {
+  const byTaxon = new Map<number, AreaSpecies>();
+  for (const observation of observations) {
+    const { location } = observation;
+    if (location === null) continue;
+    if (
+      box !== null &&
+      (location.longitude < box.west ||
+        location.longitude > box.east ||
+        location.latitude < box.south ||
+        location.latitude > box.north)
+    ) {
+      continue;
+    }
+    const entry = byTaxon.get(observation.taxon.id);
+    if (entry) {
+      entry.count += 1;
+      if (observation.observedAt > entry.lastObservedAt) {
+        entry.lastObservedAt = observation.observedAt;
+      }
+    } else {
+      byTaxon.set(observation.taxon.id, {
+        taxon: observation.taxon,
+        count: 1,
+        lastObservedAt: observation.observedAt,
+      });
+    }
+  }
+  return [...byTaxon.values()].sort((a, b) => b.lastObservedAt.localeCompare(a.lastObservedAt));
+}

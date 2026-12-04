@@ -1,16 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-export function Logo({ size = 28 }: { size?: number }) {
+// The logo: the "dexterite" icon on the accent colour, with or without the word mark.
+import { useTranslation } from 'react-i18next';
+import { DexteriteIcon } from '../ui/icons/DexteriteIcon.tsx';
+
+export function LogoMark({ size = 32 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="logo">
-      <rect width="32" height="32" rx="9" fill="var(--color-accent)" />
-      <path
-        d="M9 17.5l4.5 4.5L23 11"
-        fill="none"
-        stroke="var(--color-on-accent)"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <span className="logo-mark" style={{ width: size, height: size }} aria-hidden>
+      <DexteriteIcon size={Math.round(size * 0.75)} />
+    </span>
+  );
+}
+
+export function Logo({ size = 32, wordmark = true }: { size?: number; wordmark?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <span className="logo">
+      <LogoMark size={size} />
+      {wordmark && <span className="logo__wordmark">{t('app.wordmark')}</span>}
+    </span>
   );
 }

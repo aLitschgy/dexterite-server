@@ -1,33 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // MapLibre map of the observations, on OpenFreeMap tiles (OpenStreetMap data, ODbL).
-import { DISPLAY_GROUPS } from '@dexterite/domain';
-import { type GeoJSONSource, Map as MapLibreMap, NavigationControl } from 'maplibre-gl';
+import { type BoundingBox, DISPLAY_GROUPS } from '@dexterite/domain';
+import {
+  type GeoJSONSource,
+  GeolocateControl,
+  Map as MapLibreMap,
+  NavigationControl,
+} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../../theme/ThemeProvider.tsx';
 import { bounds, type PointCollection } from './geojson.ts';
-
-const STYLES = {
-  light: 'https://tiles.openfreemap.org/styles/positron',
-  dark: 'https://tiles.openfreemap.org/styles/dark',
-} as const;
+import { MAP_STYLES, resolvedColor } from './mapStyle.ts';
 
 const SOURCE = 'observations';
-
-function cssColor(name: string, fallback: string): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return value || fallback;
-}
-
-/** Resolves var(--x) chains: MapLibre needs plain colours. */
-function resolvedColor(variable: string): string {
-  const probe = document.createElement('span');
-  probe.style.color = `var(${variable})`;
-  document.body.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color || cssColor(variable, '#888');
-}
 
 function addLayers(map: MapLibreMap, data: PointCollection) {
   map.addSource(SOURCE, {
@@ -62,7 +48,7 @@ function addLayers(map: MapLibreMap, data: PointCollection) {
     filter: ['has', 'point_count'],
     layout: {
       'text-field': ['get', 'point_count_abbreviated'],
-      'text-size': 13,
+      'text-size': 14,
       'text-font': ['Noto Sans Bold'],
     },
     paint: { 'text-color': resolvedColor('--color-on-inverse') },
@@ -74,7 +60,7 @@ function addLayers(map: MapLibreMap, data: PointCollection) {
     filter: ['!', ['has', 'point_count']],
     paint: {
       'circle-color': groupColor as never,
-      'circle-radius': 9,
+      'circle-radius': 12,
       'circle-stroke-width': 3,
       'circle-stroke-color': surface,
     },
@@ -85,37 +71,66 @@ export function ObservationMap({
   data,
   onSelect,
   label,
+  compact = false,
+  selectedTaxonId = null,
+  onMove,
 }: {
   data: PointCollection;
   onSelect: (observationId: string | null) => void;
   label: string;
+  /** A small map in a card: no zoom buttons. */
+  compact?: boolean;
+  /** Its points are circled with the accent colour. */
+  selectedTaxonId?: number | null;
+  /** Called with the visible area after each move. */
+  onMove?: (box: BoundingBox) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const dataRef = useRef(data);
   const onSelectRef = useRef(onSelect);
+  const onMoveRef = useRef(onMove);
+  const compactRef = useRef(compact);
   const { theme } = useTheme();
 
   useEffect(() => {
     onSelectRef.current = onSelect;
-  }, [onSelect]);
+    onMoveRef.current = onMove;
+  }, [onSelect, onMove]);
 
   // One map per theme: the style and the marker colours depend on it.
   useEffect(() => {
     if (!container.current) return;
     const map = new MapLibreMap({
       container: container.current,
-      style: STYLES[theme],
+      style: MAP_STYLES[theme],
       center: [2.35, 46.6],
       zoom: 4,
       attributionControl: { compact: true },
     });
     mapRef.current = map;
-    map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    if (!compactRef.current) {
+      map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+      map.addControl(
+        new GeolocateControl({ positionOptions: { enableHighAccuracy: true } }),
+        'bottom-right',
+      );
+    }
     map.on('load', () => {
       addLayers(map, dataRef.current);
       const box = bounds(dataRef.current);
-      if (box) map.fitBounds(box, { padding: 64, maxZoom: 12, duration: 0 });
+      if (box) {
+        map.fitBounds(box, { padding: compactRef.current ? 40 : 64, maxZoom: 12, duration: 0 });
+      }
+    });
+    map.on('moveend', () => {
+      const box = map.getBounds();
+      onMoveRef.current?.({
+        west: box.getWest(),
+        south: box.getSouth(),
+        east: box.getEast(),
+        north: box.getNorth(),
+      });
     });
     map.on('click', 'clusters', (event) => {
       const clusterId = event.features?.[0]?.properties.cluster_id as number | undefined;
@@ -153,5 +168,24 @@ export function ObservationMap({
     void mapRef.current?.getSource<GeoJSONSource>(SOURCE)?.setData(data);
   }, [data]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => {
+      if (map.getLayer('points')) {
+        map.setPaintProperty('points', 'circle-stroke-color', [
+          'case',
+          ['==', ['get', 'taxonId'], selectedTaxonId ?? -1],
+          resolvedColor('--color-accent'),
+          resolvedColor('--color-surface'),
+        ]);
+      }
+    };
+    if (map.isStyleLoaded()) apply();
+    else map.once('idle', apply);
+  }, [selectedTaxonId, theme]);
+
   return <div ref={container} className="map-canvas" role="region" aria-label={label} />;
 }
+
+export default ObservationMap;

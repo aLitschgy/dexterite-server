@@ -50,6 +50,7 @@ const COLUMNS: { [T in keyof Database]: Record<keyof Database[T], true> } = {
     format_version: true,
     manifest: true,
     imported_at: true,
+    changes: true,
   },
   app_user: {
     id: true,
@@ -89,7 +90,17 @@ const COLUMNS: { [T in keyof Database]: Record<keyof Database[T], true> } = {
     location_precision: true,
     method: true,
     notes: true,
+    place_name: true,
     created_at: true,
+    updated_at: true,
+  },
+  instance_setting: {
+    id: true,
+    name: true,
+    contact_email: true,
+    session_days: true,
+    default_language: true,
+    geocoder_url: true,
     updated_at: true,
   },
   dex_entry: {
@@ -119,12 +130,13 @@ describe('migrations', () => {
   });
 
   it('makes the oldest account administrator on an instance that has accounts', async () => {
+    expect(await migrateDown(empty.db)).toEqual(['0004_instance_settings']);
     expect(await migrateDown(empty.db)).toEqual(['0003_invitations']);
     await sql`
       INSERT INTO app_user (email, created_at) VALUES
         ('second@example.org', '2026-02-01'), ('first@example.org', '2026-01-01')
     `.execute(empty.db);
-    expect(await migrateToLatest(empty.db)).toEqual(['0003_invitations']);
+    expect(await migrateToLatest(empty.db)).toEqual(['0003_invitations', '0004_instance_settings']);
     const roles = await empty.db
       .selectFrom('app_user')
       .select(['email', 'role'])

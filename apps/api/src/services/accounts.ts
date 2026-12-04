@@ -23,6 +23,7 @@ import { useInvitation } from '../data/invitations.ts';
 import { listObservations } from '../data/observations.ts';
 import * as users from '../data/users.ts';
 import { HttpError, invalid } from '../http/errors.ts';
+import type { SettingsService } from './settings.ts';
 
 /** A session token: sent to the browser in a cookie, stored only as its SHA-256. */
 export interface SessionToken {
@@ -61,19 +62,22 @@ const invalidCredentials = () =>
 export class AccountService {
   private readonly db: Db;
   private readonly config: Config;
+  private readonly settings: SettingsService;
 
-  constructor(db: Db, config: Config) {
+  constructor(db: Db, config: Config, settings: SettingsService) {
     this.db = db;
     this.config = config;
+    this.settings = settings;
   }
 
-  private expiry(): Date {
-    return new Date(Date.now() + this.config.sessionDays * DAY_MS);
+  private async expiry(): Promise<Date> {
+    const { sessionDays } = await this.settings.get();
+    return new Date(Date.now() + sessionDays * DAY_MS);
   }
 
   private async openSession(userId: string): Promise<SessionToken> {
     const token = randomBytes(32).toString('base64url');
-    const expiresAt = this.expiry();
+    const expiresAt = await this.expiry();
     await users.deleteSessions(this.db, userId, { expiredOnly: true });
     await users.insertSession(this.db, { tokenHash: hashToken(token), userId, expiresAt });
     return { token, expiresAt };
@@ -177,7 +181,7 @@ export class AccountService {
     const session = await users.findSession(this.db, tokenHash);
     if (!session) return null;
     if (Date.now() - session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS) {
-      await users.touchSession(this.db, tokenHash, this.expiry());
+      await users.touchSession(this.db, tokenHash, await this.expiry());
     }
     return session.user;
   }

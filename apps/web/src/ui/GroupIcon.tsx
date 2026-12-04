@@ -7,7 +7,6 @@ import {
   Fish,
   type LucideIcon,
   PawPrint,
-  Rabbit,
   Snail,
   Turtle,
   Worm,
@@ -19,7 +18,7 @@ export const GROUP_ICONS: Record<DisplayGroup, LucideIcon> = {
   birds: Bird,
   fishes: Fish,
   insects: Bug,
-  mammals: Rabbit,
+  mammals: PawPrint,
   molluscs: Snail,
   other_invertebrates: Worm,
   reptiles: Turtle,
@@ -32,21 +31,26 @@ export function groupColor(group: DisplayGroup | null): string {
 /** A square tile with the group icon, standing in for a photo. */
 export function GroupTile({
   group,
-  size = 44,
+  size = 48,
+  iconSize = typeof size === 'number' ? Math.round(size * 0.46) : 36,
   className,
 }: {
   group: DisplayGroup | null;
   size?: number | string;
+  iconSize?: number;
   className?: string;
 }) {
   const Icon = group === null ? PawPrint : GROUP_ICONS[group];
   return (
     <span
       className={['group-tile', className ?? ''].join(' ')}
-      style={{ ['--group-color' as string]: groupColor(group), width: size, height: size }}
+      style={{
+        ['--group-color' as string]: groupColor(group),
+        ...(typeof size === 'number' ? { width: size, height: size } : {}),
+      }}
       aria-hidden
     >
-      <Icon size="40%" />
+      <Icon size={iconSize} />
     </span>
   );
 }

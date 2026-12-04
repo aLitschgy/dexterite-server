@@ -1,6 +1,7 @@
 {
   "app": {
-    "tagline": "Collectionnez les animaux que vous observez dans la nature."
+    "tagline": "Collectionnez les animaux que vous observez dans la nature.",
+    "wordmark": "dextérité"
   },
   "common": {
     "cancel": "Annuler",
@@ -21,24 +22,28 @@
     "main": "Navigation principale",
     "dex": "Mon dex",
     "search": "Recherche",
-    "add": "Ajouter",
+    "add": "Cocher",
     "map": "Carte",
     "settings": "Paramètres",
-    "profile": "Menu du profil"
+    "profile": "Menu du profil",
+    "dexShort": "Dex",
+    "themeDark": "Passer au thème sombre",
+    "themeLight": "Passer au thème clair"
   },
   "profile": {
-    "signedInAs": "Connecté en tant que",
     "settings": "Paramètres",
     "credits": "Crédits",
     "admin": "Administration",
-    "logOut": "Se déconnecter"
+    "logOut": "Se déconnecter",
+    "export": "Exporter mes données",
+    "summary_one": "{{formatted}} espèce · {{host}}",
+    "summary_other": "{{formatted}} espèces · {{host}}"
   },
   "server": {
     "label": "Serveur",
     "connected": "Connecté"
   },
   "auth": {
-    "logInTitle": "Connexion",
     "signUpTitle": "Créer un compte",
     "email": "E-mail",
     "password": "Mot de passe",
@@ -58,7 +63,11 @@
       "lastAdmin": "Vous êtes le seul administrateur : votre compte ne peut pas être supprimé."
     },
     "noAccount": "Pas de compte ? Demandez un lien d'invitation à un administrateur.",
-    "emailHint": "Vous vous connecterez avec."
+    "emailHint": "Vous vous connecterez avec.",
+    "welcome": "Bon retour",
+    "welcomeIntro": "Connectez-vous pour continuer à remplir votre dex.",
+    "headline1": "Chaque espèce rencontrée,",
+    "headline2": "dans votre propre dex."
   },
   "setup": {
     "chip": "Premier lancement",
@@ -185,6 +194,94 @@
         "tooFar": "Un lien peut être valable un an au plus.",
         "notFound": "Ce lien n'existe plus."
       }
+    },
+    "overview": {
+      "users": "Utilisateurs",
+      "activeUsers": "Utilisateurs actifs",
+      "observations": "Observations",
+      "species": "Espèces",
+      "newThisMonth": "+{{formatted}} ce mois-ci",
+      "last30Days": "30 derniers jours",
+      "thisMonth": "{{formatted}} ce mois-ci",
+      "inReference": "dans le référentiel",
+      "invitations": "Invitations",
+      "activeLinks_one": "lien actif",
+      "activeLinks_other": "liens actifs",
+      "joined_one": "{{formatted}} personne s’est inscrite avec un lien ces 30 derniers jours. Personne ne peut s’inscrire sans lien.",
+      "joined_other": "{{formatted}} personnes se sont inscrites avec un lien ces 30 derniers jours. Personne ne peut s’inscrire sans lien.",
+      "manageInvitations": "Gérer les invitations",
+      "version": "Version",
+      "publicApi": "API publique",
+      "database": "base de données",
+      "referenceFormat": "format du référentiel",
+      "recent": "Comptes récents",
+      "seeAll": "Voir tous les utilisateurs",
+      "manage": "Gestion",
+      "activeCount": "{{formatted}} actifs"
+    },
+    "reference": {
+      "subtitle": "Taxonomie et noms communs utilisés par la recherche et le dex",
+      "current": "Version actuelle",
+      "format": "Format {{version}}",
+      "species": "espèces",
+      "taxa": "taxons",
+      "commonNames": "noms communs",
+      "languages": "langues",
+      "datasets": "jeux de données",
+      "imported": "importée le {{date}}",
+      "inactive_one": "{{formatted}} taxon observé conservé inactif",
+      "inactive_other": "{{formatted}} taxons observés conservés inactifs",
+      "none": "Aucun référentiel importé pour l’instant.",
+      "update": "Mise à jour",
+      "updateTitle": "Mettre à jour le référentiel",
+      "updateText": "Télécharge la dernière version des espèces et des noms communs (GBIF, Wikidata) et l’importe en une seule transaction. Les observations sont conservées : une espèce qui disparaît des sources reste, marquée inactive.",
+      "check": "Rechercher une mise à jour",
+      "soonTooltip": "Bientôt disponible. La mise à jour téléchargera la version du référentiel publiée avec Dextérité et l’importera ici, sans arrêter le serveur ni toucher aux observations de personne.",
+      "updating": "Mise à jour vers {{version}}…",
+      "updatingHint": "Cela peut prendre une minute. La recherche et le dex gardent les données actuelles jusqu’à la fin de l’import.",
+      "datasetsTitle": "Jeux de données · crédités dans l’app",
+      "history": "Historique",
+      "columns": {
+        "source": "Source",
+        "role": "Rôle",
+        "license": "Licence",
+        "reference": "Référence",
+        "version": "Version",
+        "imported": "Importée",
+        "changes": "Changements"
+      },
+      "firstImport": "Premier import",
+      "inserted": "+{{formatted}} taxons",
+      "updated": "{{formatted}} modifiés",
+      "keptInactive": "{{formatted}} conservés inactifs",
+      "removed": "{{formatted}} supprimés"
+    },
+    "instance": {
+      "subtitle": "Ce que voient les personnes qui se connectent à ce serveur",
+      "identity": "Identité",
+      "name": "Nom",
+      "nameHint": "Affiché sur la page de connexion, et sur l’écran serveur de l’application mobile.",
+      "unnamed": "Sans nom",
+      "contactEmail": "E-mail de contact",
+      "access": "Accès",
+      "sessions": "Sessions",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "defaultLanguage": "Langue par défaut",
+      "defaultLanguageHint": "Utilisée quand la langue du navigateur n’est pas prise en charge.",
+      "placeNames": "Noms de lieux",
+      "geocoder": "Géocodeur inverse",
+      "geocoderHint": "Transforme la position d’une observation en nom de lieu. Compatible Photon ; préférez-en un que vous hébergez, car il reçoit les positions. Laissez vide pour afficher les coordonnées. DEXTERITE_GEOCODER_URL, si elle est définie, est prioritaire.",
+      "off": "Désactivé",
+      "locked": "Défini par {{variable}} sur le serveur.",
+      "save": "Enregistrer",
+      "errors": {
+        "email": "Saisissez une adresse e-mail valide.",
+        "url": "Saisissez une adresse http ou https.",
+        "unsupported": "Cette langue n’est pas activée sur le serveur.",
+        "locked": "Défini par une variable d’environnement sur le serveur.",
+        "tooLong": "Trop long."
+      }
     }
   },
   "groups": {
@@ -223,89 +320,117 @@
     "title": "Mon dex",
     "species_one": "{{count}} espèce",
     "species_other": "{{count}} espèces",
-    "speciesSeen": "espèces vues",
     "filter": "Filtrer par groupe",
     "period": "Période",
     "periods": {
       "all": "Depuis toujours",
       "year": "Cette année",
-      "month": "30 derniers jours"
+      "month": "Ce mois-ci"
     },
     "emptyTitle": "Votre dex est vide",
     "emptyText": "Cherchez un animal que vous avez vu et cochez-le.",
     "emptyFiltered": "Aucune espèce de ce groupe sur cette période.",
-    "firstSeen": "Vue pour la première fois le {{date}}",
-    "lastSeen": "Vue pour la dernière fois le {{date}}",
     "seenTimes_one": "Vue une fois",
     "seenTimes_other": "Vue {{count}} fois",
-    "queueBanner": "L’identification par photo arrive bientôt : vous pourrez ajouter plusieurs photos d’un coup."
+    "speciesUnit_one": "espèce",
+    "speciesUnit_other": "espèces",
+    "thisMonth": "+{{count}} ce mois-ci",
+    "groupCount_one": "{{count}} groupe",
+    "groupCount_other": "{{count}} groupes",
+    "since": "depuis le {{date}}",
+    "observations_one": "{{formatted}} observation",
+    "observations_other": "{{formatted}} observations",
+    "byGroup": "Espèces par groupe",
+    "inMapArea": "Zone de la carte",
+    "inMapAreaHint": "Ouvrez d’abord la carte : ce filtre utilise la dernière zone affichée."
   },
   "search": {
-    "title": "Recherche",
+    "title": "Cocher une espèce",
     "label": "Chercher une espèce",
     "placeholder": "Nom commun ou scientifique",
     "minLength": "Saisissez au moins {{count}} caractères.",
     "noResults": "Aucune espèce trouvée pour « {{query}} ».",
     "matched": "Trouvé via « {{name}} »",
-    "checkOff": "Cocher",
     "seen": "Dans votre dex",
-    "results": "Résultats"
+    "results": "Résultats",
+    "checkOffName": "Cocher {{name}}",
+    "count_one": "{{formatted}} résultat · noms en {{names}} et noms scientifiques",
+    "count_other": "{{formatted}} résultats · noms en {{names}} et noms scientifiques"
   },
   "add": {
-    "title": "Ajouter une observation",
-    "byName": "Cocher par nom",
-    "byNameHint": "Cherchez l’espèce et confirmez",
+    "title": "Cocher une espèce",
+    "byName": "Chercher par nom",
+    "byNameHint": "Nom commun ou scientifique",
     "photos": "Choisir des photos",
-    "photosHint": "Une ou plusieurs photos de votre galerie, identifiées sur le serveur",
-    "camera": "Prendre une photo",
-    "cameraHint": "Uniquement dans l’app mobile"
+    "photosHint": "Une ou plusieurs · chacune est identifiée",
+    "note": "De simples suggestions : vous confirmez toujours l’espèce."
   },
   "checkOff": {
     "title": "Cocher {{name}}",
-    "observedAt": "Date et heure",
-    "location": "Lieu",
-    "noLocation": "Pas de lieu",
+    "observedAt": "Quand",
+    "location": "Où",
+    "noLocation": "Sans lieu",
     "useMyLocation": "Utiliser ma position",
     "locating": "Localisation…",
     "locationDenied": "Votre position n’est pas disponible.",
-    "locationValue": "{{lat}}, {{lon}} (± {{precision}} m)",
     "clearLocation": "Retirer le lieu",
     "notes": "Notes",
-    "submit": "Cocher",
+    "submit": "Ajouter à mon dex",
     "done": "{{name}} est dans votre dex.",
     "errors": {
       "inFuture": "La date ne peut pas être dans le futur.",
       "tooEarly": "La date est trop ancienne.",
       "notSpecies": "Seules les espèces peuvent être cochées.",
       "inactive": "Ce taxon n’est plus dans la référence."
+    },
+    "mapLabel": "Carte : cliquez là où vous l’avez vu",
+    "noLocationMap": "Sans lieu : cliquez sur la carte ou utilisez votre position.",
+    "precision": "Précision",
+    "precisionValue": "{{precision}}",
+    "precisions": {
+      "10": "10 m",
+      "100": "100 m",
+      "1000": "1 km"
     }
   },
   "species": {
     "classification": "Classification",
     "status": "Statut de conservation",
-    "names": "Noms communs",
+    "names": "Noms",
     "noNames": "Pas de nom commun dans cette langue.",
     "nameCredit": "{{source}} · {{license}}",
-    "photos": "Photos de référence",
-    "photosSoon": "Les photos de référence et leurs crédits apparaîtront ici.",
     "observations": "Mes observations",
     "noObservations": "Vous n’avez pas encore vu cette espèce.",
     "checkOff": "Cocher",
     "delete": "Supprimer",
-    "deleteConfirm": "Supprimer cette observation ?",
     "inactive": "Ce taxon n’est plus dans les données de référence.",
     "photoObservations": "{{formatted}} observations photographiées sur GBIF",
     "manual": "Cochée à la main",
     "photo": "Depuis une photo",
-    "noLocation": "Pas de lieu"
+    "noLocation": "Pas de lieu",
+    "firstSeen": "Première fois",
+    "observationsCount": "Observations",
+    "lastOn": "dernière le {{date}}",
+    "notSeen": "pas encore vue",
+    "checkOffAgain": "Cocher à nouveau",
+    "viewOnMap": "Voir sur la carte",
+    "mapLabel": "Carte de mes observations de cette espèce",
+    "preferred": "Préféré",
+    "iucn": "UICN · {{status}}",
+    "method": "Comment"
   },
   "map": {
-    "title": "Carte",
+    "title": "Ma carte",
     "empty": "Aucune de vos observations n’a encore de lieu.",
     "located_one": "{{count}} observation sur la carte",
     "located_other": "{{count}} observations sur la carte",
-    "openSpecies": "Voir l’espèce",
-    "attribution": "Carte : OpenFreeMap, © contributeurs OpenStreetMap"
+    "search": "Chercher dans mes espèces",
+    "summary_one": "{{formatted}} espèce dans cette zone · {{total}} au total",
+    "summary_other": "{{formatted}} espèces dans cette zone · {{total}} au total",
+    "inThisArea": "Dans cette zone",
+    "noneInArea": "Aucune espèce dans cette zone avec ces filtres.",
+    "itemMeta_one": "{{count}} observation · dernière le {{date}}",
+    "itemMeta_other": "{{count}} observations · dernière le {{date}}"
   },
   "settings": {
     "title": "Paramètres",
@@ -318,10 +443,7 @@
     },
     "language": "Langue",
     "languageAuto": "Langue du navigateur",
-    "languageHint": "Utilisée pour l’interface et les noms d’espèces.",
-    "observations": "Observations",
     "photoLicense": "Licence par défaut de mes photos",
-    "photoLicenseHint": "S’applique aux photos que vous ajouterez.",
     "licenses": {
       "CC0-1.0": "CC0 (domaine public)",
       "CC-BY-4.0": "CC BY 4.0",
@@ -336,17 +458,20 @@
     "newPassword": "Nouveau mot de passe",
     "passwordChanged": "Mot de passe modifié.",
     "export": "Exporter mes données",
-    "exportHint": "Votre compte et vos observations, en JSON.",
     "delete": "Supprimer mon compte",
     "deleteHint": "Votre compte et toutes vos observations sont supprimés définitivement.",
     "deleteConfirm": "Saisissez votre mot de passe pour supprimer votre compte",
     "deleteButton": "Supprimer définitivement",
     "about": "À propos",
-    "credits": "Crédits des données",
+    "credits": "Crédits",
     "source": "Code source (AGPL-3.0)",
     "errors": {
       "wrong": "Mot de passe incorrect."
-    }
+    },
+    "preferences": "Préférences",
+    "administration": "Administration",
+    "manageServer": "Gérer ce serveur",
+    "appVersion": "Dextérité {{version}}"
   },
   "credits": {
     "title": "Crédits",

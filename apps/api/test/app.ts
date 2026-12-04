@@ -9,6 +9,7 @@ import { type Config, loadConfig } from '../src/config.ts';
 import type { Db } from '../src/db/database.ts';
 import { openBundle } from '../src/reference/bundle.ts';
 import { importBundle } from '../src/reference/import.ts';
+import type { Fetch } from '../src/services/geocoder.ts';
 import { type BundleContent, woodpeckers, writeBundle } from './bundle.ts';
 import { createTestDatabase } from './database.ts';
 
@@ -40,6 +41,8 @@ export async function createTestApp(
   options: {
     config?: Partial<Config>;
     bundle?: Pick<BundleContent, 'taxa' | 'names' | 'datasets'>;
+    /** Answers the calls to the reverse geocoder. */
+    fetchImpl?: Fetch;
   } = {},
 ): Promise<TestApp> {
   const database = await createTestDatabase();
@@ -59,7 +62,11 @@ export async function createTestApp(
     secureCookies: false,
     ...options.config,
   };
-  const app = await buildApp({ config, db: database.db });
+  const app = await buildApp({
+    config,
+    db: database.db,
+    ...(options.fetchImpl !== undefined && { fetchImpl: options.fetchImpl }),
+  });
   const db = database.db;
   const invitation: TestApp['invitation'] = async (values = {}) => {
     const token = randomBytes(18).toString('base64url');

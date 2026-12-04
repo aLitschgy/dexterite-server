@@ -2,44 +2,139 @@
 // Log-in, first-launch setup, and sign-up with an invitation link.
 import { PASSWORD_MIN_LENGTH, passwordIssues, type User } from '@dexterite/domain';
 import type { UseMutationResult } from '@tanstack/react-query';
-import { Ban, Info, Link2, Shield, Sparkles } from 'lucide-react';
+import { Ban, Globe, Info, Link2, Shield, Sparkles } from 'lucide-react';
 import { type ReactNode, type SyntheticEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form } from 'react-aria-components';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../../api/client.ts';
-import { useInvitationPreview, useLogIn, useSetUp, useSignUp } from '../../api/hooks.ts';
+import {
+  useInstance,
+  useInvitationPreview,
+  useLogIn,
+  useSetUp,
+  useSignUp,
+} from '../../api/hooks.ts';
 import { Logo } from '../../app/Logo.tsx';
-import { useLanguage } from '../../i18n/LanguageProvider.tsx';
+import { languageName, UI_LANGUAGES } from '../../i18n/i18n.ts';
+import { useChooseLanguage, useLanguage } from '../../i18n/LanguageProvider.tsx';
 import { errorMessage } from '../../lib/errors.ts';
 import { formatDate } from '../../lib/format.ts';
 import { Button, LinkButton } from '../../ui/Button.tsx';
 import { TextField } from '../../ui/Field.tsx';
 import { Bone, SkeletonRegion } from '../../ui/Skeleton.tsx';
+import { GROUP_ICONS, groupColor } from '../../ui/GroupIcon.tsx';
 import { ErrorState } from '../../ui/States.tsx';
-import { ServerChip } from './ServerChip.tsx';
+import { serverHost } from '../../lib/server.ts';
+
+/** "Credits · English · Français" under the card. */
+export function AuthFooter() {
+  const { t } = useTranslation();
+  const language = useLanguage();
+  const instance = useInstance();
+  const choose = useChooseLanguage();
+  const languages = UI_LANGUAGES.filter((code) => instance.data?.languages.includes(code) ?? true);
+  return (
+    <footer className="auth__footer">
+      <Link to="/credits">{t('settings.credits')}</Link>
+      {languages.length > 1 && (
+        <span className="auth__languages" role="group" aria-label={t('settings.language')}>
+          {languages.map((code, index) => (
+            <span key={code}>
+              {index > 0 && ' · '}
+              <button
+                type="button"
+                lang={code}
+                aria-pressed={code === language}
+                className="auth__language"
+                onClick={() => {
+                  choose(code);
+                }}
+              >
+                {languageName(code)}
+              </button>
+            </span>
+          ))}
+        </span>
+      )}
+    </footer>
+  );
+}
+
+/** A stylised map with a few markers, behind the tagline (desktop only). */
+function Showcase() {
+  const { t } = useTranslation();
+  return (
+    <div className="auth__aside" aria-hidden>
+      <svg className="auth__map" viewBox="0 0 720 1024" preserveAspectRatio="xMidYMid slice">
+        <rect width="720" height="1024" className="auth__map-land" />
+        <rect x="60" y="120" width="300" height="240" rx="48" className="auth__map-park" />
+        <rect x="430" y="620" width="260" height="300" rx="60" className="auth__map-park" />
+        <path d="M-20 300 L740 420" className="auth__map-road auth__map-road--wide" />
+        <path d="M380 -20 L520 1040" className="auth__map-road" />
+        <path d="M-20 760 L740 520" className="auth__map-road" />
+        <path d="M100 1040 L300 0" className="auth__map-road auth__map-road--thin" />
+      </svg>
+      {(
+        [
+          ['birds', 18, 22],
+          ['insects', 64, 18],
+          ['mammals', 30, 52],
+          ['amphibians', 72, 46],
+          ['birds', 56, 70],
+          ['reptiles', 22, 78],
+        ] as const
+      ).map(([group, x, y], index) => {
+        const Icon = GROUP_ICONS[group];
+        return (
+          <span
+            key={index}
+            className="auth__marker"
+            style={{
+              left: `${String(x)}%`,
+              top: `${String(y)}%`,
+              ['--group-color' as string]: groupColor(group),
+            }}
+          >
+            <Icon size={16} />
+          </span>
+        );
+      })}
+      <div className="auth__showcase">
+        <p className="auth__headline">
+          {t('auth.headline1')} <span>{t('auth.headline2')}</span>
+        </p>
+        <p className="auth__tagline">{t('app.tagline')}</p>
+      </div>
+    </div>
+  );
+}
 
 /** The two-column page around the login, setup and sign-up cards. */
 function AuthLayout({ children }: { children: ReactNode }) {
-  const { t } = useTranslation();
   return (
     <div className="auth">
-      <div className="auth__aside" aria-hidden>
-        <div className="auth__aside-inner">
-          <Logo size={56} />
-          <p className="auth__tagline">{t('app.tagline')}</p>
-        </div>
-      </div>
+      <Showcase />
       <div className="auth__main">
         <div className="auth__card">
-          <div className="auth__brand">
-            <Logo size={40} />
-            <span>{t('app.name')}</span>
-          </div>
+          <Logo />
           {children}
         </div>
+        <AuthFooter />
       </div>
     </div>
+  );
+}
+
+/** The instance, as on the login card: "Name · host". */
+function InstanceChip() {
+  const instance = useInstance();
+  const name = instance.data?.name;
+  return (
+    <span className="instance-chip">
+      <Globe aria-hidden size={14} />
+      {name ? `${name} · ${serverHost()}` : serverHost()}
+    </span>
   );
 }
 
@@ -147,8 +242,11 @@ export function LoginPage() {
   const from = (location.state as { from?: string } | null)?.from ?? '/';
   return (
     <AuthLayout>
-      <h1>{t('auth.logInTitle')}</h1>
-      <ServerChip />
+      <InstanceChip />
+      <div className="auth__intro">
+        <h1>{t('auth.welcome')}</h1>
+        <p className="muted">{t('auth.welcomeIntro')}</p>
+      </div>
       <CredentialsForm
         mutation={logIn}
         newPassword={false}

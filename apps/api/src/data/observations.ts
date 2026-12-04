@@ -20,6 +20,8 @@ export interface ObservationValues {
   location: Location | null;
   locationPrecision: number | null;
   notes: string | null;
+  /** From the reverse geocoder; null without a location or a geocoder. */
+  placeName: string | null;
 }
 
 function selectObservations(db: Db, lang: LanguageCode) {
@@ -37,6 +39,7 @@ function selectObservations(db: Db, lang: LanguageCode) {
       'o.location_precision',
       'o.method',
       'o.notes',
+      'o.place_name',
       'o.created_at',
       'o.updated_at',
     ]);
@@ -58,6 +61,7 @@ function toObservation(row: ObservationRow): Observation {
     locationPrecision: row.location_precision,
     method: row.method,
     notes: row.notes,
+    placeName: row.place_name,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
   };
@@ -72,6 +76,7 @@ function writtenColumns(values: ObservationValues) {
       : null,
     location_precision: values.locationPrecision,
     notes: values.notes,
+    place_name: values.location ? values.placeName : null,
   };
 }
 

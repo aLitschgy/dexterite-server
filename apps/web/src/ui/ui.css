@@ -11,7 +11,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   font-weight: 600;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -20,8 +20,8 @@
   white-space: nowrap;
 }
 .btn--sm {
-  min-height: 34px;
-  padding: 0 var(--space-4);
+  min-height: 36px;
+  padding: 0 14px;
   font-size: var(--font-size-sm);
 }
 .btn--wide {
@@ -36,11 +36,18 @@ a.btn--primary:hover {
   background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
 }
 .btn--secondary {
-  background: var(--color-surface);
-  border-color: var(--color-border-strong);
+  background: var(--color-surface-hover);
 }
 .btn--secondary[data-hovered],
 a.btn--secondary:hover {
+  background: var(--color-border-strong);
+}
+.btn--outline {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+}
+.btn--outline[data-hovered],
+a.btn--outline:hover {
   background: var(--color-surface-hover);
 }
 .btn--ghost {
@@ -87,20 +94,21 @@ a.btn--ghost:hover {
   gap: var(--space-1);
 }
 .field__label {
-  font-size: var(--font-size-sm);
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-text-muted);
 }
 .field__input {
   min-height: 44px;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  padding: var(--space-2) 14px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-field);
+  background: var(--color-surface-inset);
+  font-size: var(--font-size-sm);
   outline: none;
 }
 .field__input--multiline {
-  min-height: 88px;
+  min-height: 72px;
   resize: vertical;
 }
 .field__input[data-focused] {
@@ -134,7 +142,7 @@ a.btn--ghost:hover {
 /* Segmented control (theme, period) */
 .segmented {
   display: inline-flex;
-  padding: 3px;
+  padding: var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--color-surface-inset);
   border: 1px solid var(--color-border);
@@ -154,11 +162,12 @@ a.btn--ghost:hover {
   cursor: pointer;
 }
 .segmented__item[data-selected] {
-  background: var(--color-surface-hover);
+  background: var(--color-surface);
   color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
 }
 
-/* Chips (group filter) */
+/* Pills: filters (Penpot "Pill" and "GroupPill") */
 .chips {
   display: flex;
   gap: var(--space-2);
@@ -166,25 +175,45 @@ a.btn--ghost:hover {
   scrollbar-width: none;
   padding-bottom: 2px;
 }
+.chips--wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  min-height: 34px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border-strong);
+  gap: var(--space-2);
+  flex: none;
+  padding: var(--space-2) 14px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-muted);
+  background: var(--color-surface);
+  color: var(--color-text);
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.3;
   white-space: nowrap;
   cursor: pointer;
+}
+.chip[data-hovered] {
+  background: var(--color-surface-hover);
 }
 .chip[data-selected] {
   background: var(--color-inverse);
   border-color: var(--color-inverse);
   color: var(--color-on-inverse);
+  font-weight: 600;
+}
+.chip[data-disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+.chip__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--group-color);
+  flex: none;
 }
 .chip[data-focus-visible],
 .segmented__item[data-focus-visible] {
@@ -205,27 +234,33 @@ a.btn--ghost:hover {
   margin-bottom: var(--space-3);
 }
 
-/* Group tile (photo placeholder) */
+/* Group tile (photo placeholder): solid group colour, light icon */
 .group-tile {
   display: grid;
   place-items: center;
   flex: none;
-  border-radius: var(--radius-sm);
-  color: var(--group-color);
-  background: color-mix(in srgb, var(--group-color) 16%, var(--color-surface-inset));
+  border-radius: var(--radius-md);
+  color: var(--color-on-group);
+  background: var(--group-color);
 }
 
-/* Species card and row */
+/* Species card (Penpot "SpeciesCard") and row ("SpeciesRow") */
 .species-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-4);
+}
+@media (min-width: 900px) {
+  .species-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-5);
+  }
 }
 .species-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-3);
+  gap: var(--space-3);
+  padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -236,17 +271,47 @@ a.species-card:hover {
   background: var(--color-surface-hover);
 }
 .species-card__media {
-  aspect-ratio: 4 / 3;
-  height: auto !important;
-  border-radius: var(--radius-md);
+  width: 100%;
+  height: 110px;
+  border-radius: var(--radius-lg);
 }
-.species-card__name,
-.species-card__meta {
+@media (min-width: 900px) {
+  .species-card__media {
+    height: 150px;
+  }
+}
+.species-card__name {
   padding: 0 var(--space-1);
 }
+.species-card__name .taxon-name__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.species-card__name .taxon-name__subtitle {
+  font-size: 13px;
+  font-style: italic;
+}
 .species-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
   font-size: var(--font-size-xs);
   color: var(--color-text-faint);
+}
+.species-card__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.count-badge {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
 }
 .species-card--skeleton {
   pointer-events: none;
@@ -261,7 +326,7 @@ a.species-card:hover {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  padding: 10px var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -277,13 +342,25 @@ a.species-card:hover {
 .species-row__text {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
   min-width: 0;
   flex: 1;
 }
 .species-row__meta {
   font-size: var(--font-size-xs);
   color: var(--color-text-faint);
+}
+.in-dex-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-success) 16%, transparent);
+  color: var(--color-success);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .taxon-name {
@@ -292,18 +369,25 @@ a.species-card:hover {
   min-width: 0;
 }
 .taxon-name__title {
-  font-size: var(--font-size-md);
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 h1.taxon-name__title {
-  font-size: var(--font-size-3xl);
+  font-size: var(--font-size-xl);
   font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+}
+@media (min-width: 900px) {
+  h1.taxon-name__title {
+    font-size: var(--font-size-2xl);
+  }
 }
 .taxon-name__subtitle {
-  font-size: var(--font-size-sm);
+  font-size: 13px;
   color: var(--color-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -314,19 +398,42 @@ h1.taxon-name__title {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-4);
+  padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   min-width: 0;
 }
+.stat-tile__label {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
 .stat-tile__value {
   font-size: var(--font-size-xl);
   font-weight: 800;
+  line-height: 1.15;
 }
-.stat-tile__label {
-  font-size: var(--font-size-xs);
+.stat-tile__caption {
+  font-size: 13px;
   color: var(--color-text-faint);
+}
+.stat-tile__caption--up {
+  color: var(--color-success);
+}
+
+/* Section label: "MY DEX", "IN THIS AREA" (Penpot "SectionLabel") */
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 /* Skeletons */
@@ -365,10 +472,12 @@ h1.taxon-name__title {
   flex: none;
   padding: 2px var(--space-2);
   border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border-strong);
-  color: var(--color-text-faint);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -385,9 +494,10 @@ h1.taxon-name__title {
   text-decoration: none;
   cursor: pointer;
 }
-a.option:hover,
-button.option:hover {
-  background: var(--color-surface-hover);
+.option--unavailable {
+  color: var(--color-text-faint);
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 .option__icon {
   display: grid;
@@ -411,10 +521,67 @@ button.option:hover {
   font-size: var(--font-size-xs);
   color: var(--color-text-faint);
 }
-.option--unavailable {
-  color: var(--color-text-faint);
-  opacity: 0.7;
+
+/* "Check off a species" options (Penpot "AddSheet") */
+.add-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-inset);
+  text-align: left;
+  text-decoration: none;
+}
+a.add-option:hover {
+  background: var(--color-surface-hover);
+}
+.add-option--unavailable {
   cursor: not-allowed;
+}
+.add-option--unavailable .add-option__text {
+  opacity: 0.75;
+}
+.add-option__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+.add-option__icon--accent {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.add-option__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.add-option__title {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+.add-option__hint {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.add-option__chevron {
+  color: var(--color-text-faint);
+  flex: none;
+}
+.add-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-faint);
 }
 
 /* Empty and error states */
@@ -445,7 +612,7 @@ button.option:hover {
   color: var(--color-text);
 }
 
-/* Sheets and dialogs */
+/* Sheets and dialogs: a bottom sheet on mobile, a centred dialog on desktop */
 .sheet-overlay {
   position: fixed;
   inset: 0;
@@ -464,6 +631,15 @@ button.option:hover {
   box-shadow: var(--shadow-overlay);
   outline: none;
 }
+.sheet::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: var(--space-3) auto 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+}
 .sheet-overlay[data-entering] .sheet {
   animation: sheet-in var(--duration-medium) ease-out;
 }
@@ -475,7 +651,7 @@ button.option:hover {
 }
 .sheet__dialog {
   outline: none;
-  padding: var(--space-4) var(--space-5) var(--space-6);
+  padding: var(--space-3) var(--space-5) var(--space-6);
   padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
 }
 .sheet__header {
@@ -488,12 +664,17 @@ button.option:hover {
 .sheet__title {
   margin: 0;
   font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-weight: 800;
 }
 .sheet__body {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+.sheet__close {
+  background: var(--color-surface-hover);
+  width: 36px;
+  height: 36px;
 }
 @media (min-width: 900px) {
   .sheet-overlay {
@@ -502,6 +683,12 @@ button.option:hover {
   .sheet {
     max-width: 520px;
     border-radius: var(--radius-xl);
+  }
+  .sheet::before {
+    display: none;
+  }
+  .sheet__dialog {
+    padding: var(--space-6) var(--space-6) var(--space-6);
   }
 }
 
@@ -534,40 +721,63 @@ button.option:hover {
 
 /* Popover menu (profile) */
 .menu-popover {
-  min-width: 240px;
+  width: 264px;
   padding: var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-overlay);
   outline: none;
 }
 .menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   outline: none;
 }
-.menu__header {
-  padding: var(--space-2) var(--space-3) var(--space-3);
+.menu__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-border);
   margin-bottom: var(--space-1);
 }
-.menu__header-label {
+.menu__who-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.menu__who-email {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu__who-meta {
   font-size: var(--font-size-xs);
   color: var(--color-text-faint);
-}
-.menu__header-email {
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .menu__item {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  min-height: 40px;
-  border-radius: var(--radius-md);
+  gap: 10px;
+  min-height: 38px;
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   cursor: pointer;
   outline: none;
   text-decoration: none;
+}
+.menu__item svg {
+  color: var(--color-text-muted);
+  flex: none;
 }
 .menu__item[data-focused] {
   background: var(--color-surface-hover);
@@ -577,10 +787,12 @@ button.option:hover {
   opacity: 0.7;
   cursor: not-allowed;
 }
-.menu__item .soon-badge {
+.menu__item .soon-badge,
+.menu__item .role-badge {
   margin-left: auto;
 }
-.menu__item--danger {
+.menu__item--danger,
+.menu__item--danger svg {
   color: var(--color-danger);
 }
 .menu__separator {
@@ -592,20 +804,41 @@ button.option:hover {
 .avatar {
   display: grid;
   place-items: center;
+  flex: none;
   width: 36px;
   height: 36px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-accent) 24%, var(--color-surface));
-  color: var(--color-text);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-weight: 700;
-  font-size: var(--font-size-sm);
+  font-size: 15px;
+}
+.avatar--button {
   cursor: pointer;
-  flex: none;
 }
 .avatar[data-focus-visible] {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* "ADMIN", "PREFERRED": small caps badges */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.role-badge--accent {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  color: var(--color-accent);
 }
 
 .badge {

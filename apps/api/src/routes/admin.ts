@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  AdminOverviewSchema,
+  AdminReferenceSchema,
   AdminUserListSchema,
   AdminUserQuerySchema,
   InvitationInputSchema,
   InvitationListQuerySchema,
   InvitationSchema,
+  InstanceSettingsPatchSchema,
+  InstanceSettingsSchema,
 } from '@dexterite/domain';
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox';
 import type { FastifyRequest } from 'fastify';
@@ -17,8 +21,81 @@ const IdParams = Type.Object({ id: Type.String({ format: 'uuid' }) });
 
 const adminOf = (request: FastifyRequest) => requireAdmin(requireUser(request).user);
 
-/** Administrators only: accounts and invitation links. */
-export const adminRoutes: FastifyPluginCallbackTypebox<RouteContext> = (app, { admin }, done) => {
+/** Administrators only: overview, accounts, invitation links, reference data, settings. */
+export const adminRoutes: FastifyPluginCallbackTypebox<RouteContext> = (
+  app,
+  { admin, settings },
+  done,
+) => {
+  app.get(
+    '/admin/overview',
+    {
+      schema: {
+        tags: ['admin'],
+        summary: 'Figures of the instance, the newest accounts and the versions in use',
+        security: SESSION,
+        response: { 200: AdminOverviewSchema, ...errorResponses(401, 403) },
+      },
+    },
+    (request) => {
+      adminOf(request);
+      return admin.overview();
+    },
+  );
+
+  app.get(
+    '/admin/reference',
+    {
+      schema: {
+        tags: ['admin'],
+        summary: 'The reference data in use and the history of its imports',
+        security: SESSION,
+        response: { 200: AdminReferenceSchema, ...errorResponses(401, 403) },
+      },
+    },
+    (request) => {
+      adminOf(request);
+      return admin.reference();
+    },
+  );
+
+  app.get(
+    '/admin/instance',
+    {
+      schema: {
+        tags: ['admin'],
+        summary: 'Instance settings',
+        description: 'Settings fixed by an environment variable are marked `locked`.',
+        security: SESSION,
+        response: { 200: InstanceSettingsSchema, ...errorResponses(401, 403) },
+      },
+    },
+    (request) => {
+      adminOf(request);
+      return settings.get();
+    },
+  );
+
+  app.patch(
+    '/admin/instance',
+    {
+      schema: {
+        tags: ['admin'],
+        summary: 'Change instance settings',
+        description:
+          'An empty name, contact email or geocoder address clears it. A setting fixed by an ' +
+          'environment variable cannot be changed (`locked`).',
+        security: SESSION,
+        body: InstanceSettingsPatchSchema,
+        response: { 200: InstanceSettingsSchema, ...errorResponses(400, 401, 403) },
+      },
+    },
+    (request) => {
+      adminOf(request);
+      return settings.update(request.body);
+    },
+  );
+
   app.get(
     '/admin/users',
     {

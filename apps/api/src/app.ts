@@ -17,17 +17,25 @@ import { observationRoutes } from './routes/observations.ts';
 import { taxonRoutes } from './routes/taxa.ts';
 import { AccountService } from './services/accounts.ts';
 import { AdminService } from './services/admin.ts';
+import { type Fetch, GeocoderService } from './services/geocoder.ts';
 import { ObservationService } from './services/observations.ts';
+import { SettingsService } from './services/settings.ts';
 import { TaxonService } from './services/taxa.ts';
 
 export interface AppDependencies {
   config: Config;
   db: Db;
+  /** Used to call the reverse geocoder; replaced in tests. */
+  fetchImpl?: Fetch;
 }
 
 export const API_PREFIX = '/api/v1';
 
-export async function buildApp({ config, db }: AppDependencies): Promise<FastifyInstance> {
+export async function buildApp({
+  config,
+  db,
+  fetchImpl,
+}: AppDependencies): Promise<FastifyInstance> {
   const app = Fastify({
     logger: { level: config.logLevel, redact: ['req.headers.cookie', 'res.headers["set-cookie"]'] },
     trustProxy: config.trustProxy,
@@ -67,12 +75,16 @@ export async function buildApp({ config, db }: AppDependencies): Promise<Fastify
 
   registerErrorHandling(app);
   registerSharedSchemas(app);
+  const settings = new SettingsService(db, config);
+  const geocoder = new GeocoderService(settings, fetchImpl);
   const context: RouteContext = {
     config,
-    accounts: new AccountService(db, config),
-    admin: new AdminService(db),
-    observations: new ObservationService(db),
+    accounts: new AccountService(db, config, settings),
+    admin: new AdminService(db, config),
+    observations: new ObservationService(db, geocoder),
     taxa: new TaxonService(db),
+    settings,
+    geocoder,
   };
   registerSessions(app, config, context.accounts);
 

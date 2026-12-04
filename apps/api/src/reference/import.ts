@@ -196,9 +196,21 @@ export async function importBundle(client: pg.Client, bundle: Bundle): Promise<I
     const upserted = await upsertTaxa(client);
     const retired = await retireTaxa(client);
     await replaceNamesAndDatasets(client);
+    const changes = {
+      inserted: upserted.inserted,
+      updated: upserted.updated,
+      deactivated: retired.deactivated,
+      deleted: retired.deleted,
+    };
     await client.query(
-      'INSERT INTO reference_release (version, format_version, manifest) VALUES ($1, $2, $3)',
-      [bundle.manifest.version, bundle.manifest.format_version, JSON.stringify(bundle.manifest)],
+      `INSERT INTO reference_release (version, format_version, manifest, changes)
+        VALUES ($1, $2, $3, $4)`,
+      [
+        bundle.manifest.version,
+        bundle.manifest.format_version,
+        JSON.stringify(bundle.manifest),
+        JSON.stringify(changes),
+      ],
     );
     const summary: ImportSummary = {
       version: bundle.manifest.version,

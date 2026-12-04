@@ -2,7 +2,10 @@
 // Administration: accounts of the instance and invitation links.
 import { randomBytes } from 'node:crypto';
 import {
+  type AdminOverview,
+  type AdminReference,
   type AdminUserList,
+  type AppVersion,
   type AdminUserQuery,
   type Invitation,
   type InvitationInput,
@@ -12,7 +15,10 @@ import {
 } from '@dexterite/domain';
 import type { Db } from '../db/database.ts';
 import type { AppUser } from '../db/schema.ts';
+import type { Config } from '../config.ts';
 import * as invitations from '../data/invitations.ts';
+import * as stats from '../data/stats.ts';
+import { BUNDLE_FORMAT_VERSION } from '../reference/bundle.ts';
 import * as users from '../data/users.ts';
 import { HttpError, invalid, notFound } from '../http/errors.ts';
 
@@ -49,9 +55,53 @@ export function requireAdmin(user: AppUser): AppUser {
 
 export class AdminService {
   private readonly db: Db;
+  private readonly config: Config;
 
-  constructor(db: Db) {
+  constructor(db: Db, config: Config) {
     this.db = db;
+    this.config = config;
+  }
+
+  async version(): Promise<AppVersion> {
+    return {
+      app: this.config.version,
+      api: 'v1',
+      database: await stats.lastMigration(this.db),
+      referenceFormat: BUNDLE_FORMAT_VERSION,
+    };
+  }
+
+  async overview(): Promise<AdminOverview> {
+    const [counts, reference, history, version, recent] = await Promise.all([
+      stats.overviewCounts(this.db),
+      stats.referenceCounts(this.db),
+      stats.referenceHistory(this.db, 1),
+      this.version(),
+      this.listUsers({ limit: 3 }),
+    ]);
+    return {
+      users: { total: counts.users, newThisMonth: counts.usersThisMonth },
+      activeUsers: counts.activeUsers,
+      observations: { total: counts.observations, thisMonth: counts.observationsThisMonth },
+      invitations: { active: counts.activeInvitations, joinedLast30Days: counts.joinedLast30Days },
+      reference: {
+        release: history[0] ?? null,
+        species: reference.species,
+        commonNames: reference.commonNames,
+        datasets: counts.datasets,
+      },
+      version,
+      recentUsers: recent.items,
+    };
+  }
+
+  async reference(): Promise<AdminReference> {
+    const [counts, history] = await Promise.all([
+      stats.referenceCounts(this.db),
+      stats.referenceHistory(this.db),
+    ]);
+    // Updating from the administration needs the bundles published with the releases.
+    return { current: history[0] ?? null, counts, history, updateAvailable: false };
   }
 
   listUsers(query: AdminUserQuery): Promise<AdminUserList> {

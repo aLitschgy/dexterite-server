@@ -3,7 +3,9 @@ import { ApiErrorSchema } from '@dexterite/domain';
 import type { Config } from '../config.ts';
 import type { AccountService } from '../services/accounts.ts';
 import type { AdminService } from '../services/admin.ts';
+import type { GeocoderService } from '../services/geocoder.ts';
 import type { ObservationService } from '../services/observations.ts';
+import type { SettingsService } from '../services/settings.ts';
 import type { TaxonService } from '../services/taxa.ts';
 
 /** What the route plugins receive as options. */
@@ -13,6 +15,8 @@ export interface RouteContext {
   admin: AdminService;
   observations: ObservationService;
   taxa: TaxonService;
+  settings: SettingsService;
+  geocoder: GeocoderService;
 }
 
 /** Error responses of a route, for the OpenAPI document. */

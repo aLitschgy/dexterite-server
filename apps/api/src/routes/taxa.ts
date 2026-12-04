@@ -3,19 +3,21 @@ import {
   CreditsSchema,
   InstanceSchema,
   LanguageQuerySchema,
+  PlaceQuerySchema,
+  PlaceSchema,
   TaxonDetailSchema,
   TaxonSearchQuerySchema,
   TaxonSearchResultSchema,
 } from '@dexterite/domain';
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';
-import { requestLanguage } from '../http/session.ts';
-import { errorResponses, type RouteContext } from './context.ts';
+import { requestLanguage, requireUser } from '../http/session.ts';
+import { errorResponses, type RouteContext, SESSION } from './context.ts';
 
 /** Public routes: the reference data and the instance. */
 export const taxonRoutes: FastifyPluginCallbackTypebox<RouteContext> = (
   app,
-  { config, accounts, taxa },
+  { config, accounts, taxa, settings, geocoder },
   done,
 ) => {
   app.get(
@@ -75,10 +77,39 @@ export const taxonRoutes: FastifyPluginCallbackTypebox<RouteContext> = (
         response: { 200: InstanceSchema },
       },
     },
-    async () => ({
-      languages: [...config.languages],
-      setupRequired: await accounts.setupRequired(),
-    }),
+    async () => {
+      const current = await settings.get();
+      return {
+        languages: [...config.languages],
+        setupRequired: await accounts.setupRequired(),
+        name: current.name,
+        contactEmail: current.contactEmail,
+        defaultLanguage: current.defaultLanguage,
+        version: config.version,
+      };
+    },
+  );
+
+  app.get(
+    '/places/reverse',
+    {
+      schema: {
+        tags: ['observations'],
+        summary: 'Place name of a position, from the reverse geocoder of the instance',
+        description:
+          'The name is null when the instance has no geocoder, or when it found nothing. ' +
+          'Observations get the same name when they are saved.',
+        security: SESSION,
+        querystring: PlaceQuerySchema,
+        response: { 200: PlaceSchema, ...errorResponses(400, 401) },
+      },
+    },
+    async (request) => {
+      requireUser(request);
+      const { latitude, longitude, lang } = request.query;
+      const language = requestLanguage(request, config, lang);
+      return { name: await geocoder.placeName({ latitude, longitude }, language) };
+    },
   );
   done();
 };

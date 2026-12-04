@@ -24,29 +24,34 @@ test('signs up with an invitation link, checks off a species and finds it in the
   await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page.getByRole('heading', { name: 'Your dex is empty' })).toBeVisible();
-  await navigate(page, 'Search');
+  await navigate(page, 'search');
   await page.getByRole('searchbox').fill('wood');
-  await page.getByRole('button', { name: 'Check off' }).click();
+  await page.getByRole('button', { name: 'Check off Great Spotted Woodpecker' }).click();
   const dialog = page.getByRole('dialog', { name: 'Check off Great Spotted Woodpecker' });
-  await dialog.getByRole('button', { name: 'Use my location' }).click();
-  await expect(dialog.getByText('48.85000, 2.35000')).toBeVisible();
-  await dialog.getByRole('button', { name: 'Check off' }).click();
+  await dialog.getByRole('button', { name: 'Use my position' }).click();
+  // The place name comes from the reverse geocoder of the instance.
+  await expect(dialog.getByText(/Bois de Vincennes, Paris/)).toBeVisible();
+  await dialog.getByRole('radio', { name: '10 m' }).click();
+  await dialog.getByRole('button', { name: 'Add to my dex' }).click();
   await expect(page.getByText('Great Spotted Woodpecker is in your dex.')).toBeVisible();
   await expect(page.getByText('In your dex', { exact: true })).toBeVisible();
   expect(api.observations[0]?.location).toEqual({ latitude: 48.85, longitude: 2.35 });
+  expect(api.observations[0]?.locationPrecision).toBe(10);
 
-  await navigate(page, 'My dex');
+  await navigate(page, 'dex');
   await expect(page.locator('.dex-hero__count')).toHaveText('1');
   await page.getByRole('link', { name: /Great Spotted Woodpecker/ }).click();
   await expect(
     page.getByRole('heading', { name: 'Great Spotted Woodpecker', level: 1 }),
   ).toBeVisible();
   await expect(page.getByText('wikidata · CC0-1.0')).toBeVisible();
+  await page.getByRole('button', { name: /Bois de Vincennes, Paris · ±10 m/ }).click();
   await expect(page.getByText('Checked off by hand')).toBeVisible();
+  await page.keyboard.press('Escape');
 
-  await navigate(page, 'Map');
-  await expect(page.getByText('1 observation on the map')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Map' }).first()).toBeVisible();
+  await navigate(page, 'map');
+  await expect(page.getByText('1 observation on the map')).toBeAttached();
+  await expect(page.getByRole('region', { name: 'My map' }).first()).toBeVisible();
 });
 
 test('shows skeletons while the server answers', async ({ page }) => {
@@ -65,11 +70,11 @@ test('shows skeletons while the server answers', async ({ page }) => {
 test('shows the features that are not ready as coming soon', async ({ page }) => {
   await new FakeApi({ signedIn: true }).install(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Add' }).filter({ visible: true }).click();
-  const sheet = page.getByRole('dialog', { name: 'Add an observation' });
+  await page.getByRole('button', { name: 'Check off' }).filter({ visible: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Check off a species' });
   const photos = sheet.locator('[aria-disabled="true"]', { hasText: 'Choose photos' });
   await expect(photos).toContainText('Coming soon');
-  await expect(sheet.locator('[aria-disabled="true"]', { hasText: 'Take a photo' })).toBeVisible();
+  await expect(sheet.getByText('Take a photo')).toHaveCount(0);
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: 'Profile menu' }).click();
@@ -80,7 +85,7 @@ test('shows the features that are not ready as coming soon', async ({ page }) =>
 
   await page.goto('/settings');
   // The web app always uses the server it is served from: it offers no way to change it.
-  await expect(page.getByText('Connected')).toBeVisible();
+  await expect(page.getByText(/Dextérité 1\.0\.0 · Connected/)).toBeVisible();
   await expect(page.getByText('Change server')).toHaveCount(0);
 });
 
@@ -125,7 +130,7 @@ test('switches the interface to French, species names included', async ({ page }
   await page.getByRole('option', { name: 'Français' }).click();
   await expect(page.getByRole('heading', { name: 'Paramètres' })).toBeVisible();
   expect(api.user?.locale).toBe('fr');
-  await navigate(page, 'Mon dex');
+  await navigate(page, 'dex');
   // No French name for this species: its scientific name, in italics.
   await expect(page.locator('.species-card i', { hasText: 'Dryobates minor' })).toBeVisible();
 });
@@ -155,7 +160,13 @@ test('creates an invitation link, copies it and revokes it', async ({ page }) =>
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   await page.getByRole('button', { name: 'Profile menu' }).click();
-  await page.getByRole('menuitem', { name: 'Administration' }).click();
+  await page.getByRole('menuitem', { name: /Administration/ }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page
+    .getByRole('link', { name: /^Users/ })
+    .filter({ visible: true })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/admin\/users$/);
   await expect(page.getByText('No active invitation link')).toBeVisible();
 
@@ -207,4 +218,35 @@ test('says when an invitation link no longer works', async ({ page }) => {
   ).toBeVisible();
   await page.getByRole('link', { name: 'Log in' }).click();
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test('shows the overview and the version, and saves the instance settings', async ({ page }) => {
+  const api = new FakeApi({ signedIn: true, role: 'admin' });
+  await api.install(page);
+  await page.goto('/admin');
+  await expect(page.getByText('Dextérité 1.0.0').filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText('41,233').first()).toBeVisible();
+
+  await page.goto('/admin/reference');
+  const check = page.getByRole('button', { name: 'Check for updates' });
+  await check.click();
+  await expect(page.getByRole('tooltip')).toContainText('Updating will download');
+  await expect(page.getByText('+214 taxa · 37 updated · 2 kept inactive')).toBeVisible();
+
+  await page.goto('/admin/instance');
+  const geocoder = page.getByLabel('Reverse geocoder');
+  await expect(geocoder).toHaveValue('https://photon.example.org');
+  await page.getByLabel('Name', { exact: true }).fill('Club nature');
+  await page.getByRole('radio', { name: 'Français' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Saved')).toBeVisible();
+  expect(api.settings).toMatchObject({ name: 'Club nature', defaultLanguage: 'fr' });
+});
+
+test('shows the credits without a session', async ({ page }) => {
+  await new FakeApi().install(page);
+  await page.goto('/login');
+  await page.getByRole('link', { name: 'Credits' }).click();
+  await expect(page).toHaveURL(/\/credits$/);
+  await expect(page.getByText('GBIF Backbone Taxonomy')).toBeVisible();
 });

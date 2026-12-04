@@ -71,17 +71,49 @@ embeddings are kept across imports. Each import is recorded in `reference_releas
 
 ## Configuration
 
-| Variable                     | Default    | Meaning                                                                            |
-| ---------------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| `PORT`                       | `3000`     | API port                                                                           |
-| `HOST`                       | `0.0.0.0`  | API listen address                                                                 |
-| `LOG_LEVEL`                  | `info`     | Log level (`silent`, `error`, `info`, `debug`...)                                  |
-| `DEXTERITE_LANGUAGES`        | `en,fr`    | Available languages (ISO 639 codes); English is always included                    |
-| `DATABASE_URL`               | (required) | PostgreSQL connection string                                                       |
-| `DEXTERITE_MIGRATE_ON_START` | `true`     | Apply pending migrations at startup                                                |
-| `DEXTERITE_SESSION_DAYS`     | `30`       | Days without activity after which a session expires                                |
-| `DEXTERITE_SECURE_COOKIES`   | `true`     | Send the session cookie over HTTPS only (browsers accept it on `http://localhost`) |
-| `DEXTERITE_TRUST_PROXY`      | `false`    | Trust `X-Forwarded-*` headers: set it behind a reverse proxy such as Traefik       |
+| Variable                     | Default    | Meaning                                                                              |
+| ---------------------------- | ---------- | ------------------------------------------------------------------------------------ |
+| `PORT`                       | `3000`     | API port                                                                             |
+| `HOST`                       | `0.0.0.0`  | API listen address                                                                   |
+| `LOG_LEVEL`                  | `info`     | Log level (`silent`, `error`, `info`, `debug`...)                                    |
+| `DEXTERITE_LANGUAGES`        | `en,fr`    | Available languages (ISO 639 codes); English is always included                      |
+| `DATABASE_URL`               | (required) | PostgreSQL connection string                                                         |
+| `DEXTERITE_MIGRATE_ON_START` | `true`     | Apply pending migrations at startup                                                  |
+| `DEXTERITE_SESSION_DAYS`     | (unset)    | Days (1–365) without activity after which a session expires; locks the admin setting |
+| `DEXTERITE_GEOCODER_URL`     | (unset)    | Photon-compatible reverse geocoder for place names; locks the admin setting          |
+| `DEXTERITE_VERSION`          | (package)  | Version shown in the administration; the release images set it                       |
+| `DEXTERITE_SECURE_COOKIES`   | `true`     | Send the session cookie over HTTPS only (browsers accept it on `http://localhost`)   |
+| `DEXTERITE_TRUST_PROXY`      | `false`    | Trust `X-Forwarded-*` headers: set it behind a reverse proxy such as Traefik         |
+
+Without `DEXTERITE_SESSION_DAYS` and `DEXTERITE_GEOCODER_URL`, administrators set the session
+length (7, 30 or 90 days, 30 by default) and the geocoder in **Administration · Instance**, along
+with the instance name, the contact email and the default language. A variable that is set wins:
+the page then shows the setting read-only.
+
+### Place names (optional reverse geocoder)
+
+When an observation has a position, the server asks a reverse geocoder for a place name
+("Bois de Vincennes, Paris") and stores it with the observation; the check-off sheet shows it
+before saving. Without a geocoder, coordinates are shown. The server calls
+`{url}/reverse?lat=…&lon=…&lang=…&limit=1` (the [Photon](https://github.com/komoot/photon) API),
+with a 3 s timeout; a failure never blocks a check-off.
+
+The geocoder receives the positions of observations: **prefer one you host**. The deployment
+guide (`dexterite-deploy`) recommends a self-hosted Photon. Examples:
+
+```sh
+# Environment variable (locks the setting in the administration)
+DEXTERITE_GEOCODER_URL=https://photon.example.org
+
+# Self-hosted Photon in the same compose project (Photon listens on 2322)
+DEXTERITE_GEOCODER_URL=http://photon:2322
+
+# Or, without the variable: Administration · Instance · Reverse geocoder
+#   https://photon.example.org
+```
+
+`https://photon.komoot.io` works for a try, but it is a public demo with a fair-use policy:
+do not use it in production.
 
 ## API
 
@@ -97,10 +129,10 @@ pnpm check:openapi   # check that it is up to date
 | Area         | Routes                                                                                                                                                                           |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Accounts     | `POST /setup`; `GET /invitations/:token`; `POST /auth/signup`, `/auth/login`, `/auth/logout`; `GET`, `PATCH`, `DELETE /account`; `POST /account/password`; `GET /account/export` |
-| Admin        | `GET /admin/users?q=&role=`; `GET`, `POST /admin/invitations`; `POST /admin/invitations/:id/revoke`                                                                              |
+| Admin        | `GET /admin/overview`, `/admin/reference`; `GET`, `PATCH /admin/instance`; `GET /admin/users?q=&role=`; `GET`, `POST /admin/invitations`; `POST /admin/invitations/:id/revoke`   |
 | Taxa         | `GET /taxa/search?q=&lang=`, `GET /taxa/:id`                                                                                                                                     |
 | Observations | `POST`, `GET /observations`; `GET`, `PATCH`, `DELETE /observations/:id`; `GET /dex?group=&from=&to=&bbox=`                                                                       |
-| Instance     | `GET /instance` (languages, setup needed), `GET /credits`                                                                                                                        |
+| Instance     | `GET /instance` (name, languages, version, setup needed), `GET /credits`; `GET /places/reverse?latitude=&longitude=&lang=`                                                       |
 
 - **Accounts**: nobody can sign up on their own. On first launch, while the database has no
   account, the webapp opens a setup page that creates the first account, an administrator
@@ -112,7 +144,7 @@ pnpm check:openapi   # check that it is up to date
   take its last use. The last administrator cannot delete their account. Instances that had
   accounts before invitations existed make their oldest account administrator.
 - **Sessions**: an opaque random token in an `HttpOnly`, `SameSite=Lax` cookie; the database
-  stores only its SHA-256. A session expires after `DEXTERITE_SESSION_DAYS` days without use.
+  stores only its SHA-256. A session expires after the configured number of days without use.
   Passwords are hashed with Argon2id. Writes from another origin are refused (`Origin` check).
 - **Rate limiting**: the routes that check a password accept 10 attempts per minute and per IP.
 - **Errors**: `{ "error": code, "message": text, "issues": [{ "path", "code" }] }`; `path` is a
@@ -140,15 +172,21 @@ origin, session cookie); `pnpm --filter @dexterite/web dev` proxies `/api` to th
 
 - **Theme**: system, light or dark, kept in `localStorage` (`dexterite.theme`). An inline script
   in `index.html` applies it before the first paint.
-- **Language**: the account setting, then the browser languages, among the languages translated
+- **Language**: the account setting, then the language picked on the login page, then the
+  browser languages, then the default language of the instance, among the languages translated
   and enabled on the instance (`DEXTERITE_LANGUAGES`); English otherwise. Species names follow
   it: without a name in that language, the scientific name is shown.
 - **Loading**: pages show skeletons while the server answers, after 150 ms (no flash on fast
   answers); the pulse stops with `prefers-reduced-motion`.
-- **Administration**: for administrators, from the profile menu: the users page (accounts,
-  invitation links). Account actions (roles, password reset, disabling, deletion) and the other
-  administration pages are not available yet.
-- **Not available yet**: photos (gallery upload, queue, identification) and switching servers are shown muted, not interactive, with a "Coming soon" badge.
+- **Administration**: for administrators, from the profile menu: overview (figures, versions of
+  the app, API, database schema and bundle format), users and invitation links, reference data
+  (current release, datasets, history) and instance settings. Account actions (roles, password
+  reset, disabling, deletion) are not available yet.
+- **Not available yet**: photos (gallery upload, identification) and the update of the
+  reference data from the administration are shown with a "Coming soon" badge; the update
+  button explains what it will do in a tooltip.
+- **Logo**: the `dexterite` icon (`src/ui/icons/DexteriteIcon.tsx`), drawn from the Lucide
+  `bird` icon (ISC); edit its paths there to change the logo everywhere.
 - **Map**: MapLibre GL on OpenFreeMap tiles (OpenStreetMap data), loaded with the map page only.
 
 ```sh
