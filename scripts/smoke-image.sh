@@ -29,7 +29,8 @@ docker run -d --name "$NAME-db" --network "$NAME" \
   -e POSTGRES_USER=dexterite -e POSTGRES_PASSWORD=smoke -e POSTGRES_DB=dexterite \
   "$DB_IMAGE" >/dev/null
 i=0
-until docker exec "$NAME-db" pg_isready -U dexterite -d dexterite >/dev/null 2>&1; do
+# Over TCP: during its first initialisation the database answers on its socket only.
+until docker exec "$NAME-db" pg_isready -h 127.0.0.1 -U dexterite -d dexterite >/dev/null 2>&1; do
   i=$((i + 1))
   [ "$i" -lt 60 ] || fail "the database did not start"
   sleep 1
