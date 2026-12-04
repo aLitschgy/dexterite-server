@@ -43,3 +43,27 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @dexterite/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the app image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: alitschgy/dexterite:ci
+          build-args: VERSION=ci
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,mode=max,scope=app
+      - name: Build the db image
+        uses: docker/build-push-action@v6
+        with:
+          context: docker/db
+          load: true
+          tags: alitschgy/dexterite-db:ci
+          cache-from: type=gha,scope=db
+          cache-to: type=gha,mode=max,scope=db
+      - run: scripts/smoke-image.sh alitschgy/dexterite:ci alitschgy/dexterite-db:ci ci

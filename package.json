@@ -1,6 +1,6 @@
 {
   "name": "dexterite-server",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Dextérité API, webapp and shared domain package",
   "license": "AGPL-3.0-only",

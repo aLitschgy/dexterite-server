@@ -26,6 +26,8 @@ export interface Config {
   secureCookies: boolean;
   /** Trust X-Forwarded-* headers (behind a reverse proxy such as Traefik). */
   trustProxy: boolean;
+  /** Folder of the built webapp, served under `/` (DEXTERITE_WEB_DIR); null serves the API only. */
+  webDir: string | null;
 }
 
 function parseBoolean(name: string, value: string | undefined, fallback: boolean): boolean {
@@ -59,7 +61,8 @@ function parseHttpUrl(name: string, value: string | undefined): string | null {
 }
 
 /** The version in apps/api/package.json (next to both src/ and dist/). */
-function packageVersion(): string {
+/** Version of the server package (the semver of this repository). */
+export function packageVersion(): string {
   try {
     const file = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
     const { version } = JSON.parse(file) as { version?: unknown };
@@ -95,5 +98,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     version: env.DEXTERITE_VERSION?.trim() || packageVersion(),
     secureCookies: parseBoolean('DEXTERITE_SECURE_COOKIES', env.DEXTERITE_SECURE_COOKIES, true),
     trustProxy: parseBoolean('DEXTERITE_TRUST_PROXY', env.DEXTERITE_TRUST_PROXY, false),
+    webDir: env.DEXTERITE_WEB_DIR?.trim() || null,
   };
 }

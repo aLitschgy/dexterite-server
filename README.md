@@ -63,11 +63,37 @@ Taxa, common names and credited datasets come from a reference bundle built by
 pnpm --filter @dexterite/api import-reference /path/to/bundle/2026-12-03
 ```
 
+In the `app` image, the same command is `import-reference`, with the bundle mounted in the
+container: `docker compose exec app import-reference /bundle/2026-12-03`.
+
 The import checks the manifest, the SHA-256 and the header of every file, then runs in one
 transaction (about 10 s for 322,000 taxa): on any error the database is left unchanged. It can
 be re-run: unchanged rows are not rewritten. A taxon missing from a new bundle is deleted,
 unless observations refer to it: it then stays, inactive, with its names. Taxon ids and text
 embeddings are kept across imports. Each import is recorded in `reference_release`.
+
+## Docker images
+
+Each tag `vX.Y.Z` publishes two images on Docker Hub, for `linux/amd64` and `linux/arm64`
+(`.github/workflows/release.yml`), and creates the GitHub release with `openapi.json`:
+
+| Image                    | Content                                                              |
+| ------------------------ | -------------------------------------------------------------------- |
+| `alitschgy/dexterite`    | The API, which also serves the built webapp under `/` (`Dockerfile`) |
+| `alitschgy/dexterite-db` | PostgreSQL 18 with PostGIS and pgvector (`docker/db/Dockerfile`)     |
+
+Tags: `0.1.0`, `0.1` (and `1` from version 1). The deployment (compose file, Traefik, backups,
+upgrades) lives in the `dexterite-deploy` repository. To build and test the images locally:
+
+```sh
+docker build --build-arg VERSION=0.1.0 -t alitschgy/dexterite:dev .
+docker build -t alitschgy/dexterite-db:dev docker/db
+scripts/smoke-image.sh alitschgy/dexterite:dev alitschgy/dexterite-db:dev 0.1.0
+```
+
+To release: set the version in the four `package.json` files, add its section to
+`CHANGELOG.md`, run `pnpm openapi`, merge, then push the tag (`git tag v0.1.0 && git push
+origin v0.1.0`). The workflow refuses a tag that does not match `package.json`.
 
 ## Configuration
 
@@ -83,6 +109,7 @@ embeddings are kept across imports. Each import is recorded in `reference_releas
 | `DEXTERITE_GEOCODER_URL`     | (unset)    | Photon-compatible reverse geocoder for place names; locks the admin setting          |
 | `DEXTERITE_VERSION`          | (package)  | Version shown in the administration; the release images set it                       |
 | `DEXTERITE_SECURE_COOKIES`   | `true`     | Send the session cookie over HTTPS only (browsers accept it on `http://localhost`)   |
+| `DEXTERITE_WEB_DIR`          | (unset)    | Folder of the built webapp, served under `/`; the image sets `/app/web`              |
 | `DEXTERITE_TRUST_PROXY`      | `false`    | Trust `X-Forwarded-*` headers: set it behind a reverse proxy such as Traefik         |
 
 Without `DEXTERITE_SESSION_DAYS` and `DEXTERITE_GEOCODER_URL`, administrators set the session

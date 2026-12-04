@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { ApiError } from '@dexterite/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { packageVersion } from '../config.ts';
 import { createTestApp, PASSWORD, type TestApp } from '../../test/app.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -20,7 +21,7 @@ describe('first launch', () => {
       name: null,
       contactEmail: null,
       defaultLanguage: 'en',
-      version: '0.0.0',
+      version: packageVersion(),
     });
   });
 

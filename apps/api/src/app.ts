@@ -3,11 +3,12 @@ import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
 import Fastify, { type FastifyInstance } from 'fastify';
-import type { Config } from './config.ts';
+import { type Config, packageVersion } from './config.ts';
 import type { Db } from './db/database.ts';
 import { HttpError, registerErrorHandling } from './http/errors.ts';
 import { registerSharedSchemas } from './http/schemas.ts';
 import { registerSessions, SESSION_COOKIE } from './http/session.ts';
+import { registerWebapp } from './http/webapp.ts';
 import { accountRoutes } from './routes/account.ts';
 import { adminRoutes } from './routes/admin.ts';
 import { authRoutes } from './routes/auth.ts';
@@ -59,7 +60,7 @@ export async function buildApp({
         title: 'Dextérité API',
         description:
           'Accounts, invitations, species search, observations and dex of a Dextérité instance.',
-        version: '0.0.0',
+        version: packageVersion(),
         license: { name: 'AGPL-3.0-only', identifier: 'AGPL-3.0-only' },
       },
       components: {
@@ -73,7 +74,15 @@ export async function buildApp({
     },
   });
 
-  registerErrorHandling(app);
+  // Basic hardening of every answer, pages and API alike.
+  app.addHook('onSend', async (_request, reply) => {
+    reply.header('x-content-type-options', 'nosniff');
+    reply.header('referrer-policy', 'same-origin');
+    reply.header('x-frame-options', 'DENY');
+  });
+
+  registerErrorHandling(app, { webapp: config.webDir !== null });
+  if (config.webDir !== null) await registerWebapp(app, config.webDir);
   registerSharedSchemas(app);
   const settings = new SettingsService(db, config);
   const geocoder = new GeocoderService(settings, fetchImpl);

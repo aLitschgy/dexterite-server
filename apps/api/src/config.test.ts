@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from './config.ts';
+import { loadConfig, packageVersion } from './config.ts';
 
 const DATABASE_URL = 'postgres://dexterite@localhost/dexterite';
 
@@ -15,9 +15,10 @@ describe('loadConfig', () => {
       migrateOnStart: true,
       sessionDays: null,
       geocoderUrl: null,
-      version: '0.0.0',
+      version: packageVersion(),
       secureCookies: true,
       trustProxy: false,
+      webDir: null,
     });
   });
 
@@ -32,6 +33,7 @@ describe('loadConfig', () => {
       DEXTERITE_TRUST_PROXY: '1',
       DEXTERITE_GEOCODER_URL: 'https://photon.example.org/',
       DEXTERITE_VERSION: '1.2.3',
+      DEXTERITE_WEB_DIR: '/app/web',
     });
     expect(config).toMatchObject({
       sessionDays: 7,
@@ -39,6 +41,7 @@ describe('loadConfig', () => {
       version: '1.2.3',
       secureCookies: false,
       trustProxy: true,
+      webDir: '/app/web',
     });
     expect(config.port).toBe(8080);
     expect(config.languages).toEqual(['en', 'de']);

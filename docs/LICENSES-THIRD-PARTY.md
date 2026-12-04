@@ -17,6 +17,7 @@ under MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BlueOak-1.0.0, MPL-2.0, 
 | TypeBox                        | 1.4.7   | MIT          | https://github.com/sinclairzx81/typebox                  | Shared schemas and validation (`packages/domain`)                        |
 | @fastify/cookie                | 11.1.5  | MIT          | https://github.com/fastify/fastify-cookie                | Session cookie (`apps/api`)                                              |
 | @fastify/rate-limit            | 11.3.0  | MIT          | https://github.com/fastify/fastify-rate-limit            | Limits password attempts (`apps/api`)                                    |
+| @fastify/static                | 11.0.0  | MIT          | https://github.com/fastify/fastify-static                | Serves the built webapp (`apps/api`)                                     |
 | @fastify/swagger               | 9.9.5   | MIT          | https://github.com/fastify/fastify-swagger               | OpenAPI document (`apps/api`)                                            |
 | @fastify/type-provider-typebox | 6.3.0   | MIT          | https://github.com/fastify/fastify-type-provider-typebox | Route types from TypeBox schemas (`apps/api`)                            |
 | @node-rs/argon2                | 2.2.2   | MIT          | https://github.com/napi-rs/node-rs                       | Password hashing, Argon2id (`apps/api`)                                  |
@@ -31,6 +32,18 @@ under MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BlueOak-1.0.0, MPL-2.0, 
 | Lucide React                   | 1.87.0  | ISC          | https://github.com/lucide-icons/lucide                   | Icons (`apps/web`); the `dexterite` logo is derived from its `bird` icon |
 | @fontsource-variable/inter     | 5.3.0   | OFL-1.1      | https://github.com/fontsource/font-files                 | Inter font, self-hosted (`apps/web`)                                     |
 | MapLibre GL JS                 | 6.20.0  | BSD-3-Clause | https://github.com/maplibre/maplibre-gl-js               | Observation map (`apps/web`)                                             |
+
+## Container images
+
+The published images are built on these bases. Each base image carries its own packages and
+their licenses (Alpine and Debian packages).
+
+| Name                        | Version | License                               | URL                                       | Usage                                      |
+| --------------------------- | ------- | ------------------------------------- | ----------------------------------------- | ------------------------------------------ |
+| Node.js (`node:24-alpine`)  | 24      | MIT (Node.js), image MIT              | https://github.com/nodejs/docker-node     | Base of the `alitschgy/dexterite` image    |
+| PostGIS (`postgis/postgis`) | 18-3.7  | GPL-2.0-or-later (PostGIS), image MIT | https://github.com/postgis/docker-postgis | Base of the `alitschgy/dexterite-db` image |
+| PostgreSQL                  | 18      | PostgreSQL                            | https://www.postgresql.org                | Database (`alitschgy/dexterite-db`)        |
+| pgvector                    | 0.8.7   | PostgreSQL                            | https://github.com/pgvector/pgvector      | Vector search (`alitschgy/dexterite-db`)   |
 
 ## Development dependencies
 

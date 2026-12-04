@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/coverage
+**/test-results
+**/playwright-report
+.git
+.github
+.env
+.env.*
+CLAUDE.md
