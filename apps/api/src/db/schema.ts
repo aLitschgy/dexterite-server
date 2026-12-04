@@ -66,6 +66,8 @@ export interface ReferenceReleaseTable {
   format_version: number;
   manifest: ColumnType<unknown, string, string>;
   imported_at: Generated<Date>;
+  /** What the import changed (ReferenceChanges); null for imports before 0004. */
+  changes: ColumnType<unknown, string | null | undefined, string | null>;
 }
 
 export interface AppUserTable {
@@ -111,8 +113,20 @@ export interface ObservationTable {
   location_precision: number | null;
   method: ColumnType<ObservationMethod, ObservationMethod | undefined, ObservationMethod>;
   notes: string | null;
+  /** From the reverse geocoder, when the instance has one. */
+  place_name: string | null;
   created_at: Generated<Date>;
   updated_at: ReadOnly<Date>;
+}
+
+export interface InstanceSettingTable {
+  id: ColumnType<boolean, never, never>;
+  name: string | null;
+  contact_email: string | null;
+  session_days: number | null;
+  default_language: string | null;
+  geocoder_url: string | null;
+  updated_at: ColumnType<Date, never, Date>;
 }
 
 export interface DexEntryView {
@@ -132,6 +146,7 @@ export interface Database {
   invitation: InvitationTable;
   session: SessionTable;
   observation: ObservationTable;
+  instance_setting: InstanceSettingTable;
   dex_entry: DexEntryView;
 }
 

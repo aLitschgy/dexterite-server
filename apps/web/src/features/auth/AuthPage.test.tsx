@@ -61,10 +61,19 @@ describe('AuthPage', () => {
     fakeApi().on('GET /instance', { body: instance }).on('GET /account', unauthenticated);
     renderPage(<LoginPage />, { path: '/login', pattern: '/login' });
     await waitFor(() => {
-      expect(screen.getByText('Connected')).toBeTruthy();
+      expect(screen.getByText(`Les naturalistes du Val · ${location.host}`)).toBeTruthy();
     });
-    expect(screen.getByText(location.host)).toBeTruthy();
     expect(screen.queryByText('Change server')).toBeNull();
+  });
+
+  it('switches the language before logging in', async () => {
+    fakeApi().on('GET /instance', { body: instance }).on('GET /account', unauthenticated);
+    renderPage(<LoginPage />, { path: '/login', pattern: '/login' });
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Français' }));
+    expect(await screen.findByRole('heading', { name: 'Bon retour' })).toBeTruthy();
+    expect(localStorage.getItem('dexterite.language')).toBe('fr');
+    localStorage.removeItem('dexterite.language');
   });
 });
 
@@ -92,7 +101,7 @@ describe('SetupPage', () => {
   it('is closed once the instance has an account', async () => {
     fakeApi().on('GET /instance', { body: instance }).on('GET /account', unauthenticated);
     renderPage(<AppRoutes />, { path: '/setup' });
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy();
   });
 });
 

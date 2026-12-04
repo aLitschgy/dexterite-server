@@ -7,16 +7,23 @@ import {
 } from '@dexterite/domain';
 import {
   ChevronDown,
+  ChevronRight,
   Download,
-  ExternalLink,
+  Globe,
   Info,
-  KeyRound,
+  Languages,
+  Lock,
+  LogOut,
+  type LucideIcon,
   Monitor,
   Moon,
+  Shield,
   Sun,
+  SunMoon,
   Trash2,
+  User as UserIcon,
 } from 'lucide-react';
-import { type SyntheticEvent, useState } from 'react';
+import { type ReactNode, type SyntheticEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Button as AriaButton,
@@ -31,62 +38,59 @@ import {
   ToggleButtonGroup,
 } from 'react-aria-components';
 import { Link, useNavigate } from 'react-router';
-import { api } from '../../api/endpoints.ts';
 import {
   useAccount,
   useChangePassword,
   useDeleteAccount,
   useInstance,
+  useLogOut,
   useUpdateSettings,
 } from '../../api/hooks.ts';
-import { UI_LANGUAGES } from '../../i18n/i18n.ts';
-import { useLanguage } from '../../i18n/LanguageProvider.tsx';
+import { languageName, UI_LANGUAGES } from '../../i18n/i18n.ts';
 import { errorMessage, fieldErrors } from '../../lib/errors.ts';
+import { useExportAccount } from '../../lib/exportAccount.ts';
 import { THEME_PREFERENCES, type ThemePreference } from '../../theme/theme.ts';
 import { useTheme } from '../../theme/ThemeProvider.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { TextField } from '../../ui/Field.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
-import { ServerChip } from '../auth/ServerChip.tsx';
+import { serverHost } from '../../lib/server.ts';
 
 export const SOURCE_URL = 'https://github.com/aLitschgy/dexterite-server';
 const THEME_ICONS = { system: Monitor, light: Sun, dark: Moon } as const;
 
-/** The name of a language in that language ("français"), capitalised. */
-function languageName(code: string): string {
-  const name = new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code;
-  return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
-}
-
-function SelectField<K extends string>({
+/** A settings row whose value is chosen in a list. */
+function RowSelect<K extends string>({
+  icon: Icon,
   label,
-  hint,
   value,
   options,
   onChange,
 }: {
+  icon: LucideIcon;
   label: string;
-  hint?: string;
   value: K;
   options: readonly { id: K; label: string }[];
   onChange: (value: K) => void;
 }) {
   return (
     <Select
-      className="field select"
+      className="settings-row settings-row--select"
       value={value}
       onChange={(key) => {
         if (key !== null) onChange(key as K);
       }}
     >
-      <Label className="field__label">{label}</Label>
-      <AriaButton className="field__input select__button">
+      <Label className="settings-row__label">
+        <Icon aria-hidden size={18} />
+        {label}
+      </Label>
+      <AriaButton className="settings-row__select">
         <SelectValue />
         <ChevronDown aria-hidden size={16} />
       </AriaButton>
-      {hint !== undefined && <span className="field__hint">{hint}</span>}
-      <Popover className="menu-popover select__popover">
+      <Popover className="menu-popover select__popover" placement="bottom end">
         <ListBox className="menu" items={options}>
           {(option) => (
             <ListBoxItem id={option.id} className="menu__item">
@@ -99,12 +103,51 @@ function SelectField<K extends string>({
   );
 }
 
-function SettingsGroup({ title, children }: { title: string; children: React.ReactNode }) {
+function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="settings-group">
       <h2 className="settings-group__title">{title}</h2>
       <div className="settings-group__body">{children}</div>
     </section>
+  );
+}
+
+/** A row that opens something: icon, label and a chevron. */
+function ActionRow({
+  icon: Icon,
+  label,
+  onPress,
+  to,
+  danger = false,
+  disabled = false,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onPress?: () => void;
+  to?: string;
+  danger?: boolean;
+  disabled?: boolean;
+}) {
+  const className = ['settings-row', 'settings-row--action', danger ? 'settings-row--danger' : '']
+    .filter(Boolean)
+    .join(' ');
+  const content = (
+    <>
+      <span className="settings-row__label">
+        <Icon aria-hidden size={18} />
+        {label}
+      </span>
+      <ChevronRight aria-hidden size={18} className="settings-row__chevron" />
+    </>
+  );
+  return to !== undefined ? (
+    <Link to={to} className={className}>
+      {content}
+    </Link>
+  ) : (
+    <button type="button" className={className} onClick={onPress} disabled={disabled}>
+      {content}
+    </button>
   );
 }
 
@@ -257,13 +300,14 @@ function DeleteSheet({
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const language = useLanguage();
   const account = useAccount();
   const instance = useInstance();
   const update = useUpdateSettings();
+  const logOut = useLogOut();
+  const navigate = useNavigate();
   const { preference, setPreference } = useTheme();
+  const { exporting, exportData } = useExportAccount();
   const [sheet, setSheet] = useState<'password' | 'delete' | null>(null);
-  const [exporting, setExporting] = useState(false);
   const user = account.data;
   if (!user) return null;
 
@@ -272,143 +316,144 @@ export function SettingsPage() {
     { id: 'auto', label: t('settings.languageAuto') },
     ...languages.map((code) => ({ id: code, label: languageName(code) })),
   ];
-
-  const exportData = async () => {
-    setExporting(true);
-    try {
-      const data = await api.exportAccount(language);
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `dexterite-export-${data.exportedAt.slice(0, 10)}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
-    } finally {
-      setExporting(false);
-    }
-  };
+  const status = instance.isError
+    ? t('common.networkError')
+    : instance.isSuccess
+      ? t('server.connected')
+      : t('common.loading');
+  const serverInfo = [
+    instance.data?.name,
+    instance.data && t('settings.appVersion', { version: instance.data.version }),
+    status,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <div className="settings">
-      <div className="page-header">
-        <h1>{t('settings.title')}</h1>
+      <h1>{t('settings.title')}</h1>
+      <div className="settings__columns">
+        <div className="settings__column">
+          <SettingsGroup title={t('settings.appearance')}>
+            <div className="settings-row">
+              <span className="settings-row__label" id="theme-label">
+                <SunMoon aria-hidden size={18} />
+                {t('settings.theme')}
+              </span>
+              <ToggleButtonGroup
+                className="segmented"
+                aria-labelledby="theme-label"
+                selectionMode="single"
+                disallowEmptySelection
+                selectedKeys={[preference]}
+                onSelectionChange={(keys) => {
+                  const [key] = [...keys];
+                  if (typeof key === 'string') setPreference(key as ThemePreference);
+                }}
+              >
+                {THEME_PREFERENCES.map((p) => {
+                  const Icon = THEME_ICONS[p];
+                  return (
+                    <ToggleButton key={p} id={p} className="segmented__item">
+                      <Icon aria-hidden size={16} />
+                      {t(`settings.themes.${p}`)}
+                    </ToggleButton>
+                  );
+                })}
+              </ToggleButtonGroup>
+            </div>
+          </SettingsGroup>
+
+          <SettingsGroup title={t('settings.preferences')}>
+            <RowSelect
+              icon={Languages}
+              label={t('settings.language')}
+              value={user.locale ?? 'auto'}
+              options={languageOptions}
+              onChange={(value) => {
+                update.mutate({ locale: value === 'auto' ? null : value });
+              }}
+            />
+            <RowSelect<PhotoLicense>
+              icon={Info}
+              label={t('settings.photoLicense')}
+              value={user.defaultPhotoLicense}
+              options={PHOTO_LICENSES.map((id) => ({ id, label: t(`settings.licenses.${id}`) }))}
+              onChange={(value) => {
+                update.mutate({ defaultPhotoLicense: value });
+              }}
+            />
+          </SettingsGroup>
+
+          <SettingsGroup title={t('settings.server')}>
+            <div className="settings-row settings-row--server">
+              <span className="settings-row__label">
+                <Globe aria-hidden size={18} />
+                {t('server.label')}
+              </span>
+              <span className="settings-row__value">{serverHost()}</span>
+              <p className="settings-row__info">
+                {serverInfo}
+                {' · '}
+                <a href={SOURCE_URL} target="_blank" rel="noreferrer">
+                  {t('settings.source')}
+                </a>
+              </p>
+            </div>
+          </SettingsGroup>
+        </div>
+
+        <div className="settings__column">
+          <SettingsGroup title={t('settings.account')}>
+            <div className="settings-row">
+              <span className="settings-row__label">
+                <UserIcon aria-hidden size={18} />
+                {t('settings.email')}
+              </span>
+              <span className="settings-row__value">{user.email}</span>
+            </div>
+            <ActionRow
+              icon={Lock}
+              label={t('settings.changePassword')}
+              onPress={() => {
+                setSheet('password');
+              }}
+            />
+            <ActionRow
+              icon={Download}
+              label={t('settings.export')}
+              onPress={() => void exportData()}
+              disabled={exporting}
+            />
+            <ActionRow icon={Info} label={t('settings.credits')} to="/credits" />
+            <ActionRow
+              icon={LogOut}
+              label={t('profile.logOut')}
+              onPress={() => {
+                logOut.mutate(undefined, {
+                  onSettled: () => {
+                    void navigate('/login', { replace: true });
+                  },
+                });
+              }}
+            />
+            <ActionRow
+              icon={Trash2}
+              label={t('settings.delete')}
+              danger
+              onPress={() => {
+                setSheet('delete');
+              }}
+            />
+          </SettingsGroup>
+
+          {user.role === 'admin' && (
+            <SettingsGroup title={t('settings.administration')}>
+              <ActionRow icon={Shield} label={t('settings.manageServer')} to="/admin" />
+            </SettingsGroup>
+          )}
+        </div>
       </div>
-
-      <SettingsGroup title={t('settings.appearance')}>
-        <div className="settings-row">
-          <span className="settings-row__label" id="theme-label">
-            {t('settings.theme')}
-          </span>
-          <ToggleButtonGroup
-            className="segmented"
-            aria-labelledby="theme-label"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[preference]}
-            onSelectionChange={(keys) => {
-              const [key] = [...keys];
-              if (typeof key === 'string') setPreference(key as ThemePreference);
-            }}
-          >
-            {THEME_PREFERENCES.map((p) => {
-              const Icon = THEME_ICONS[p];
-              return (
-                <ToggleButton key={p} id={p} className="segmented__item">
-                  <Icon aria-hidden size={16} />
-                  {t(`settings.themes.${p}`)}
-                </ToggleButton>
-              );
-            })}
-          </ToggleButtonGroup>
-        </div>
-        <div className="settings-row">
-          <SelectField
-            label={t('settings.language')}
-            hint={t('settings.languageHint')}
-            value={user.locale ?? 'auto'}
-            options={languageOptions}
-            onChange={(value) => {
-              update.mutate({ locale: value === 'auto' ? null : value });
-            }}
-          />
-        </div>
-      </SettingsGroup>
-
-      <SettingsGroup title={t('settings.observations')}>
-        <div className="settings-row">
-          <SelectField<PhotoLicense>
-            label={t('settings.photoLicense')}
-            hint={t('settings.photoLicenseHint')}
-            value={user.defaultPhotoLicense}
-            options={PHOTO_LICENSES.map((id) => ({ id, label: t(`settings.licenses.${id}`) }))}
-            onChange={(value) => {
-              update.mutate({ defaultPhotoLicense: value });
-            }}
-          />
-        </div>
-      </SettingsGroup>
-
-      <SettingsGroup title={t('settings.server')}>
-        <div className="settings-row">
-          <ServerChip />
-        </div>
-      </SettingsGroup>
-
-      <SettingsGroup title={t('settings.account')}>
-        <div className="settings-row">
-          <span className="settings-row__label">{t('settings.email')}</span>
-          <span className="settings-row__value">{user.email}</span>
-        </div>
-        <button
-          type="button"
-          className="settings-row settings-row--action"
-          onClick={() => {
-            setSheet('password');
-          }}
-        >
-          <KeyRound aria-hidden size={18} />
-          {t('settings.changePassword')}
-        </button>
-        <button
-          type="button"
-          className="settings-row settings-row--action"
-          onClick={() => void exportData()}
-          disabled={exporting}
-        >
-          <Download aria-hidden size={18} />
-          <span className="settings-row__stack">
-            {t('settings.export')}
-            <span className="faint">{t('settings.exportHint')}</span>
-          </span>
-        </button>
-        <button
-          type="button"
-          className="settings-row settings-row--action settings-row--danger"
-          onClick={() => {
-            setSheet('delete');
-          }}
-        >
-          <Trash2 aria-hidden size={18} />
-          {t('settings.delete')}
-        </button>
-      </SettingsGroup>
-
-      <SettingsGroup title={t('settings.about')}>
-        <Link to="/credits" className="settings-row settings-row--action">
-          <Info aria-hidden size={18} />
-          {t('settings.credits')}
-        </Link>
-        <a
-          href={SOURCE_URL}
-          className="settings-row settings-row--action"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <ExternalLink aria-hidden size={18} />
-          {t('settings.source')}
-        </a>
-      </SettingsGroup>
 
       <PasswordSheet
         isOpen={sheet === 'password'}

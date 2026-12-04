@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, type ReactNode, Suspense, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { ApiError } from '../api/client.ts';
 import { useAccount, useInstance } from '../api/hooks.ts';
 import { AdminShell } from '../features/admin/AdminShell.tsx';
+import { AdminInstancePage } from '../features/admin/AdminInstancePage.tsx';
+import { AdminOverviewPage } from '../features/admin/AdminOverviewPage.tsx';
+import { AdminReferencePage } from '../features/admin/AdminReferencePage.tsx';
 import { AdminUsersPage } from '../features/admin/AdminUsersPage.tsx';
 import { InvitePage, LoginPage, SetupPage } from '../features/auth/AuthPage.tsx';
 import { CreditsPage } from '../features/credits/CreditsPage.tsx';
@@ -14,9 +18,11 @@ import { SettingsPage } from '../features/settings/SettingsPage.tsx';
 import { SpeciesPage } from '../features/species/SpeciesPage.tsx';
 import { LanguageProvider } from '../i18n/LanguageProvider.tsx';
 import { ThemeProvider } from '../theme/ThemeProvider.tsx';
+import { LinkButton } from '../ui/Button.tsx';
 import { Bone, SkeletonRegion } from '../ui/Skeleton.tsx';
 import { ErrorState } from '../ui/States.tsx';
 import { ToastProvider } from '../ui/Toast.tsx';
+import { Logo } from './Logo.tsx';
 import { Shell } from './Shell.tsx';
 
 // MapLibre is large: loaded with the map page only.
@@ -78,6 +84,29 @@ function SignedIn() {
   return <Shell user={account.data} />;
 }
 
+/** Pages for everyone: in the app with a session, on their own without one. */
+function Public() {
+  const { t } = useTranslation();
+  const account = useAccount();
+  if (account.isPending) return <AppLoading />;
+  if (account.data) return <Shell user={account.data} />;
+  return (
+    <div className="public">
+      <header className="public__header">
+        <Link to="/login" aria-label={t('auth.logIn')}>
+          <Logo />
+        </Link>
+        <LinkButton to="/login" variant="outline" size="sm">
+          {t('auth.logIn')}
+        </LinkButton>
+      </header>
+      <main className="public__main">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
 /** Login and sign-up: back to the app when a session exists. */
 function SignedOut({ children }: { children: ReactNode }) {
   const account = useAccount();
@@ -136,9 +165,11 @@ export function AppRoutes() {
           }
         />
         <Route path="/admin" element={<AdminOnly />}>
-          <Route index element={<Navigate to="users" replace />} />
+          <Route index element={<AdminOverviewPage />} />
           <Route path="users" element={<AdminUsersPage />} />
-          <Route path="*" element={<Navigate to="users" replace />} />
+          <Route path="reference" element={<AdminReferencePage />} />
+          <Route path="instance" element={<AdminInstancePage />} />
+          <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
         <Route element={<SignedIn />}>
           <Route index element={<DexPage />} />
@@ -153,8 +184,10 @@ export function AppRoutes() {
             }
           />
           <Route path="settings" element={<SettingsPage />} />
-          <Route path="credits" element={<CreditsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+        <Route element={<Public />}>
+          <Route path="/credits" element={<CreditsPage />} />
         </Route>
       </Routes>
     </SetupGate>

@@ -7,6 +7,7 @@ import {
   type Issue,
   isObservableRank,
   type LanguageCode,
+  type Location,
   type Observation,
   type ObservationList,
   type ObservationListQuery,
@@ -20,12 +21,24 @@ import type { Db } from '../db/database.ts';
 import * as observations from '../data/observations.ts';
 import type { DexFilters } from '../data/observations.ts';
 import { invalid, notFound } from '../http/errors.ts';
+import type { GeocoderService } from './geocoder.ts';
+
+const sameLocation = (a: Location | null | undefined, b: Location | null | undefined) =>
+  (a ?? null) === null
+    ? (b ?? null) === null
+    : (b ?? null) !== null && a?.latitude === b?.latitude && a?.longitude === b?.longitude;
 
 export class ObservationService {
   private readonly db: Db;
+  private readonly geocoder: GeocoderService;
 
-  constructor(db: Db) {
+  constructor(db: Db, geocoder: GeocoderService) {
     this.db = db;
+    this.geocoder = geocoder;
+  }
+
+  private placeName(location: Location | null | undefined, lang: LanguageCode) {
+    return location ? this.geocoder.placeName(location, lang) : Promise.resolve(null);
   }
 
   /** The taxon must exist, be in the current reference and be a species. */
@@ -53,7 +66,10 @@ export class ObservationService {
     const result = validateObservationInput(body, new Date());
     if (!result.ok) throw invalid(result.issues);
     await this.checkTaxon(result.value.taxonId);
-    const id = await observations.insertObservation(this.db, userId, 'manual', result.value);
+    const id = await observations.insertObservation(this.db, userId, 'manual', {
+      ...result.value,
+      placeName: await this.placeName(result.value.location, lang),
+    });
     return this.get(userId, id, lang);
   }
 
@@ -96,6 +112,9 @@ export class ObservationService {
       location: next.location ?? null,
       locationPrecision: next.locationPrecision ?? null,
       notes: next.notes ?? null,
+      placeName: sameLocation(next.location, current.location)
+        ? current.placeName
+        : await this.placeName(next.location, lang),
     });
     return this.get(userId, id, lang);
   }

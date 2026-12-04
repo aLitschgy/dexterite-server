@@ -5,14 +5,31 @@ import { describe, expect, it } from 'vitest';
 import { dex, entry, fox, greatSpotted, instance, user } from '../../test/fixtures.ts';
 import { renderPage } from '../../test/render.tsx';
 import { fakeApi } from '../../test/server.ts';
-import { countByGroup, DexPage } from './DexPage.tsx';
+import { countByGroup, DexPage, dexSummary } from './DexPage.tsx';
 
 describe('countByGroup', () => {
-  it('counts species per group, in the order of the groups', () => {
+  it('counts species per group, the largest first', () => {
     expect(countByGroup([entry(fox), entry(greatSpotted), entry(greatSpotted)])).toEqual([
       ['birds', 2],
       ['mammals', 1],
     ]);
+    expect(countByGroup([entry(greatSpotted), entry(fox), entry(fox)])).toEqual([
+      ['mammals', 2],
+      ['birds', 1],
+    ]);
+  });
+});
+
+describe('dexSummary', () => {
+  it('gives the first date, the new species of the month and the observations', () => {
+    const now = new Date('2026-12-15T12:00:00');
+    const old = { ...entry(fox, '2026-03-01T09:00:00Z'), observationCount: 4 };
+    const recent = entry(greatSpotted, '2026-12-02T09:00:00Z');
+    expect(dexSummary([old, recent], now)).toEqual({
+      since: '2026-03-01T09:00:00Z',
+      thisMonth: 1,
+      observations: 5,
+    });
   });
 });
 
@@ -80,15 +97,26 @@ describe('DexPage', () => {
     expect(screen.getByRole('link', { name: 'Search' }).getAttribute('href')).toBe('/search');
   });
 
-  it('shows photo identification as coming soon', async () => {
+  it('shows the summary with the groups, and a count on each card', async () => {
     fakeApi()
       .on('GET /instance', { body: instance })
       .on('GET /account', { body: user })
-      .on('GET /dex', { body: dex });
+      .on('GET /dex', {
+        body: {
+          entries: [{ ...entry(fox), observationCount: 3 }, entry(greatSpotted)],
+          total: 2,
+        },
+      });
     renderPage(<DexPage />);
-    const banner = (await screen.findByText(/Photo identification is coming soon/)).closest(
-      '[aria-disabled]',
-    );
-    expect(banner?.getAttribute('aria-disabled')).toBe('true');
+    const groups = await screen.findByRole('list', { name: 'Species by group' });
+    expect(
+      within(groups)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Birds1', 'Mammals1']);
+    expect(screen.getByText('4 observations')).toBeTruthy();
+    expect(screen.getByLabelText('Seen 3 times').textContent).toBe('×3');
+    // Without a map area seen yet, the filter cannot be used.
+    expect(screen.getByRole('button', { name: 'In map area' }).hasAttribute('disabled')).toBe(true);
   });
 });

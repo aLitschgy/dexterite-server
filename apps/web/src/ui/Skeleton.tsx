@@ -26,15 +26,17 @@ export function Bone({
   height = 12,
   radius = 6,
   style,
+  className,
 }: {
   width?: number | string;
   height?: number | string;
   radius?: number | string;
   style?: CSSProperties;
+  className?: string;
 }) {
   return (
     <span
-      className="bone"
+      className={['bone', className ?? ''].join(' ')}
       style={{ width: width ?? '100%', height, borderRadius: radius, ...style }}
     />
   );
@@ -78,7 +80,7 @@ export function TextSkeleton({ lines = 3 }: { lines?: number }) {
 export function SpeciesCardSkeleton() {
   return (
     <div className="species-card species-card--skeleton">
-      <Bone height="auto" radius="var(--radius-md)" style={{ aspectRatio: '4 / 3' }} />
+      <Bone height="auto" radius="var(--radius-lg)" className="species-card__media" />
       <Bone width="75%" height={14} />
       <Bone width="50%" height={10} />
     </div>
@@ -88,7 +90,7 @@ export function SpeciesCardSkeleton() {
 export function SpeciesRowSkeleton() {
   return (
     <div className="species-row species-row--skeleton">
-      <Bone width={44} height={44} radius="var(--radius-sm)" />
+      <Bone width={48} height={48} radius="var(--radius-md)" />
       <div className="species-row__text">
         <Bone width="60%" height={14} />
         <Bone width="40%" height={10} />

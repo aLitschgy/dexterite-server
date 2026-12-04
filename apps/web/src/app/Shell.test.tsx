@@ -29,25 +29,38 @@ describe('Shell', () => {
 
   it('leads administrators to the administration', async () => {
     fakeApi().on('GET /instance', { body: instance }).on('GET /account', { body: admin });
-    renderPage(<Shell user={admin} />, { routes: { '/admin/users': <p>Users page</p> } });
+    renderPage(<Shell user={admin} />, { routes: { '/admin': <p>Administration page</p> } });
     await userEvent.click(screen.getByRole('button', { name: 'Profile menu' }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Administration' }));
-    expect(await screen.findByText('Users page')).toBeTruthy();
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Administration/ }));
+    expect(await screen.findByText('Administration page')).toBeTruthy();
   });
 
-  it('offers to check off by name, photos and camera not available yet', async () => {
+  it('offers to check off by name, photos not available yet', async () => {
     fakeApi().on('GET /instance', { body: instance }).on('GET /account', { body: user });
     renderPage(<Shell user={user} />);
-    await userEvent.click(screen.getAllByRole('button', { name: 'Add' })[0] as HTMLElement);
-    const dialog = await screen.findByRole('dialog', { name: 'Add an observation' });
+    await userEvent.click(screen.getAllByRole('button', { name: 'Check off' })[0] as HTMLElement);
+    const dialog = await screen.findByRole('dialog', { name: 'Check off a species' });
     expect(
       within(dialog)
-        .getByRole('link', { name: /Check off by name/ })
+        .getByRole('link', { name: /Search by name/ })
         .getAttribute('href'),
     ).toBe('/search');
     const photos = within(dialog).getByText('Choose photos').closest('[aria-disabled]');
     expect(photos?.getAttribute('aria-disabled')).toBe('true');
     expect(photos?.textContent).toContain('Coming soon');
-    expect(within(dialog).getByText('Take a photo').closest('[aria-disabled]')).toBeTruthy();
+    // The camera belongs to the mobile app.
+    expect(within(dialog).queryByText('Take a photo')).toBeNull();
+  });
+
+  it('shows the size of the dex and the server in the profile menu', async () => {
+    fakeApi()
+      .on('GET /instance', { body: instance })
+      .on('GET /account', { body: user })
+      .on('GET /dex', { body: { entries: [], total: 142 } });
+    renderPage(<Shell user={user} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Profile menu' }));
+    const menu = await screen.findByRole('menu');
+    expect(await within(menu).findByText(`142 species · ${location.host}`)).toBeTruthy();
+    expect(within(menu).getByRole('menuitem', { name: 'Export my data' })).toBeTruthy();
   });
 });

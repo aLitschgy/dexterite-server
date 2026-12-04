@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { entry, fox, greatSpotted, instance, user } from '../../test/fixtures.ts';
 import { renderPage } from '../../test/render.tsx';
 import { fakeApi } from '../../test/server.ts';
+import { precisionFor } from './CheckOffSheet.tsx';
 import { SearchPage } from './SearchPage.tsx';
 
 function api() {
@@ -42,15 +43,17 @@ describe('SearchPage', () => {
       expect(screen.getByText('In your dex')).toBeTruthy();
     });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Check off' }));
+    expect(screen.getByText('2 results · English names and scientific names')).toBeTruthy();
+    // Already in the dex: nothing to press.
+    expect(screen.queryByRole('button', { name: 'Check off Red Fox' })).toBeNull();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Check off Great Spotted Woodpecker' }),
+    );
     const dialog = await screen.findByRole('dialog', {
       name: 'Check off Great Spotted Woodpecker',
     });
-    await userEvent.type(
-      within(dialog).getByLabelText('Notes (optional)'),
-      '  Drumming on an oak ',
-    );
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Check off' }));
+    await userEvent.type(within(dialog).getByLabelText('Notes'), '  Drumming on an oak ');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add to my dex' }));
 
     expect(await screen.findByText('Great Spotted Woodpecker is in your dex.')).toBeTruthy();
     const body = server.calls.find((call) => call.method === 'POST')?.body as Record<
@@ -72,9 +75,59 @@ describe('SearchPage', () => {
       },
     });
     renderPage(<SearchPage />, { path: '/search?q=wood' });
-    await userEvent.click(await screen.findByRole('button', { name: 'Check off' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Check off Great Spotted Woodpecker' }),
+    );
     const dialog = await screen.findByRole('dialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Check off' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add to my dex' }));
     expect(await within(dialog).findByText('The date cannot be in the future.')).toBeTruthy();
+  });
+});
+
+describe('CheckOffSheet', () => {
+  it('sends the position of the browser with the chosen precision, and shows the place', async () => {
+    const server = api()
+      .on('GET /places/reverse', { body: { name: 'Bois de Vincennes, Paris' } })
+      .on('POST /observations', (call) => ({
+        status: 201,
+        body: { id: 'x', taxon: greatSpotted, ...(call.body as object) },
+      }));
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (success: PositionCallback) => {
+          success({
+            coords: { latitude: 48.83, longitude: 2.43, accuracy: 40 },
+          } as GeolocationPosition);
+        },
+      },
+    });
+    renderPage(<SearchPage />, { path: '/search?q=wood' });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Check off Great Spotted Woodpecker' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Use my position' }));
+    // 40 m of accuracy: the 100 m choice.
+    expect(within(dialog).getByRole('radio', { name: '100 m' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    expect(await within(dialog).findByText(/Bois de Vincennes, Paris/)).toBeTruthy();
+    await userEvent.click(within(dialog).getByRole('radio', { name: '1 km' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add to my dex' }));
+    await screen.findByText('Great Spotted Woodpecker is in your dex.');
+    expect(server.calls.find((call) => call.method === 'POST')?.body).toMatchObject({
+      location: { latitude: 48.83, longitude: 2.43 },
+      locationPrecision: 1000,
+    });
+  });
+});
+
+describe('precisionFor', () => {
+  it('takes the smallest choice that covers the accuracy', () => {
+    expect(precisionFor(4)).toBe(10);
+    expect(precisionFor(10)).toBe(10);
+    expect(precisionFor(65)).toBe(100);
+    expect(precisionFor(5000)).toBe(1000);
   });
 });

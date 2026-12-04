@@ -9,11 +9,17 @@ export function expectedTheme(testInfo: TestInfo): 'dark' | 'light' {
   return testInfo.project.name.endsWith('dark') ? 'dark' : 'light';
 }
 
-/** Goes to a page of the main navigation: the tab bar on mobile, the top bar on desktop. */
-export async function navigate(page: Page, name: string): Promise<void> {
+const NAMES = {
+  dex: /^(My dex|Mon dex|Dex)$/,
+  search: /^(Search|Recherche)$/,
+  map: /^(Map|Carte)$/,
+} as const;
+
+/** Goes to a page of the main navigation: the bottom bar on mobile, the top bar on desktop. */
+export async function navigate(page: Page, to: keyof typeof NAMES): Promise<void> {
   await page
     .getByRole('navigation', { name: /^(Main navigation|Navigation principale)$/ })
     .filter({ visible: true })
-    .getByRole('link', { name })
+    .getByRole('link', { name: NAMES[to] })
     .click();
 }

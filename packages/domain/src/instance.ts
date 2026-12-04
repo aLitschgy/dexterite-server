@@ -12,6 +12,14 @@ export const InstanceSchema = Type.Object(
     languages: Type.Array(Type.String({ pattern: LANGUAGE_CODE_PATTERN })),
     /** True until the first account exists: the webapp then shows the setup page. */
     setupRequired: Type.Boolean(),
+    /** Name given by the administrators, shown on the login page; null when not set. */
+    name: Type.Union([Type.String(), Type.Null()]),
+    /** Who to contact about this instance; null when not set. */
+    contactEmail: Type.Union([Type.String(), Type.Null()]),
+    /** UI language used when the browser language is not one of `languages`. */
+    defaultLanguage: Type.String({ pattern: LANGUAGE_CODE_PATTERN }),
+    /** Version of the Dextérité server. */
+    version: Type.String(),
   },
   { $id: 'Instance', additionalProperties: false },
 );
@@ -65,3 +73,21 @@ export const AccountExportSchema = Type.Object(
   { $id: 'AccountExport', additionalProperties: false },
 );
 export type AccountExport = Static<typeof AccountExportSchema>;
+
+/** Query of the place name of a position (reverse geocoding). */
+export const PlaceQuerySchema = Type.Object(
+  {
+    latitude: Type.Number({ minimum: -90, maximum: 90 }),
+    longitude: Type.Number({ minimum: -180, maximum: 180 }),
+    lang: Type.Optional(Type.String({ pattern: LANGUAGE_CODE_PATTERN })),
+  },
+  { additionalProperties: false },
+);
+export type PlaceQuery = Static<typeof PlaceQuerySchema>;
+
+/** The place name of a position; null when the instance has no geocoder or it found none. */
+export const PlaceSchema = Type.Object(
+  { name: Type.Union([Type.String(), Type.Null()]) },
+  { $id: 'Place', additionalProperties: false },
+);
+export type Place = Static<typeof PlaceSchema>;

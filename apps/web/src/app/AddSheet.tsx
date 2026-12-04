@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// "Add": check off by name now; photos from the gallery later; the camera only in the app.
-import { Camera, Images, Search } from 'lucide-react';
+// "Check off": by name now; photos from the gallery later (the camera is only in the app).
+import { ChevronRight, ImageIcon, Search, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Sheet } from '../ui/Sheet.tsx';
-import { UnavailableOption } from '../ui/Soon.tsx';
+import { SoonBadge } from '../ui/Soon.tsx';
 
 export function AddSheet({
   isOpen,
@@ -18,25 +18,34 @@ export function AddSheet({
     <Sheet isOpen={isOpen} onOpenChange={onOpenChange} title={t('add.title')}>
       {(close) => (
         <>
-          <Link to="/search" className="option" onClick={close}>
-            <span className="option__icon">
-              <Search aria-hidden size={20} />
+          <div
+            className="add-option add-option--unavailable"
+            aria-disabled="true"
+            title={t('common.soonHint')}
+          >
+            <span className="add-option__icon add-option__icon--accent">
+              <ImageIcon aria-hidden size={22} />
             </span>
-            <span className="option__text">
-              <span className="option__title">{t('add.byName')}</span>
-              <span className="option__hint">{t('add.byNameHint')}</span>
+            <span className="add-option__text">
+              <span className="add-option__title">{t('add.photos')}</span>
+              <span className="add-option__hint">{t('add.photosHint')}</span>
             </span>
-          </Link>
-          <UnavailableOption icon={Images} title={t('add.photos')} hint={t('add.photosHint')} />
-          <div className="option option--unavailable" aria-disabled="true">
-            <span className="option__icon">
-              <Camera aria-hidden size={20} />
-            </span>
-            <span className="option__text">
-              <span className="option__title">{t('add.camera')}</span>
-              <span className="option__hint">{t('add.cameraHint')}</span>
-            </span>
+            <SoonBadge />
           </div>
+          <Link to="/search" className="add-option" onClick={close}>
+            <span className="add-option__icon">
+              <Search aria-hidden size={22} />
+            </span>
+            <span className="add-option__text">
+              <span className="add-option__title">{t('add.byName')}</span>
+              <span className="add-option__hint">{t('add.byNameHint')}</span>
+            </span>
+            <ChevronRight aria-hidden size={18} className="add-option__chevron" />
+          </Link>
+          <p className="add-note">
+            <Sparkles aria-hidden size={14} />
+            {t('add.note')}
+          </p>
         </>
       )}
     </Sheet>

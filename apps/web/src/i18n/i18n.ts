@@ -29,16 +29,46 @@ export function createI18n(language: LanguageCode = DEFAULT_LANGUAGE): i18n {
 }
 
 /**
- * The UI language: the account setting, then the browser languages, among the languages both
- * translated and enabled on the instance; English otherwise. Species names use it too.
+ * The UI language: the account setting, then the language chosen on the login page, then the
+ * browser languages, among the languages both translated and enabled on the instance; then the
+ * default language of the instance, and English. Species names use it too.
  */
 export function chooseLanguage(
   accountLocale: string | null | undefined,
   browserLanguages: readonly string[],
   instanceLanguages: readonly LanguageCode[] | undefined,
+  options: { chosen?: string | null; instanceDefault?: string | null } = {},
 ): LanguageCode {
   const available = UI_LANGUAGES.filter(
     (code) => instanceLanguages === undefined || instanceLanguages.includes(code),
   );
-  return pickLanguage([accountLocale, ...browserLanguages], available);
+  return pickLanguage(
+    [accountLocale, options.chosen, ...browserLanguages, options.instanceDefault],
+    available,
+  );
+}
+
+const CHOSEN_KEY = 'dexterite.language';
+
+/** The language picked before logging in (this browser only). */
+export function readChosenLanguage(): string | null {
+  try {
+    return window.localStorage.getItem(CHOSEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function writeChosenLanguage(language: string): void {
+  try {
+    window.localStorage.setItem(CHOSEN_KEY, language);
+  } catch {
+    // Private mode: the choice lasts until the page is reloaded.
+  }
+}
+
+/** The name of a language in that language ("Français"), capitalised. */
+export function languageName(code: string): string {
+  const name = new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code;
+  return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
 }

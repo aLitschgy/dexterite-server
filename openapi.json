@@ -222,6 +222,7 @@
           "locationPrecision",
           "method",
           "notes",
+          "placeName",
           "createdAt",
           "updatedAt"
         ],
@@ -270,6 +271,16 @@
               {
                 "type": "string",
                 "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "placeName": {
+            "anyOf": [
+              {
+                "type": "string"
               },
               {
                 "type": "null"
@@ -325,6 +336,86 @@
         },
         "additionalProperties": false
       },
+      "ReferenceChanges": {
+        "type": "object",
+        "required": [
+          "inserted",
+          "updated",
+          "deactivated",
+          "deleted"
+        ],
+        "properties": {
+          "inserted": {
+            "type": "integer"
+          },
+          "updated": {
+            "type": "integer"
+          },
+          "deactivated": {
+            "type": "integer"
+          },
+          "deleted": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReferenceRelease": {
+        "type": "object",
+        "required": [
+          "version",
+          "formatVersion",
+          "importedAt",
+          "changes"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "formatVersion": {
+            "type": "integer"
+          },
+          "importedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceChanges"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AppVersion": {
+        "type": "object",
+        "required": [
+          "app",
+          "api",
+          "database",
+          "referenceFormat"
+        ],
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "api": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string"
+          },
+          "referenceFormat": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
       "AdminUser": {
         "type": "object",
         "required": [
@@ -366,6 +457,174 @@
                 "type": "null"
               }
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdminOverview": {
+        "type": "object",
+        "required": [
+          "users",
+          "activeUsers",
+          "observations",
+          "invitations",
+          "reference",
+          "version",
+          "recentUsers"
+        ],
+        "properties": {
+          "users": {
+            "type": "object",
+            "required": [
+              "total",
+              "newThisMonth"
+            ],
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "newThisMonth": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "activeUsers": {
+            "type": "integer"
+          },
+          "observations": {
+            "type": "object",
+            "required": [
+              "total",
+              "thisMonth"
+            ],
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "thisMonth": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "invitations": {
+            "type": "object",
+            "required": [
+              "active",
+              "joinedLast30Days"
+            ],
+            "properties": {
+              "active": {
+                "type": "integer"
+              },
+              "joinedLast30Days": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "reference": {
+            "type": "object",
+            "required": [
+              "release",
+              "species",
+              "commonNames",
+              "datasets"
+            ],
+            "properties": {
+              "release": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ReferenceRelease"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "species": {
+                "type": "integer"
+              },
+              "commonNames": {
+                "type": "integer"
+              },
+              "datasets": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "version": {
+            "$ref": "#/components/schemas/AppVersion"
+          },
+          "recentUsers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUser"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReferenceCounts": {
+        "type": "object",
+        "required": [
+          "species",
+          "taxa",
+          "commonNames",
+          "languages",
+          "inactiveObserved"
+        ],
+        "properties": {
+          "species": {
+            "type": "integer"
+          },
+          "taxa": {
+            "type": "integer"
+          },
+          "commonNames": {
+            "type": "integer"
+          },
+          "languages": {
+            "type": "integer"
+          },
+          "inactiveObserved": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdminReference": {
+        "type": "object",
+        "required": [
+          "current",
+          "counts",
+          "history",
+          "updateAvailable"
+        ],
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceRelease"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ReferenceCounts"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceRelease"
+            }
+          },
+          "updateAvailable": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -694,7 +953,11 @@
         "type": "object",
         "required": [
           "languages",
-          "setupRequired"
+          "setupRequired",
+          "name",
+          "contactEmail",
+          "defaultLanguage",
+          "version"
         ],
         "properties": {
           "languages": {
@@ -706,6 +969,154 @@
           },
           "setupRequired": {
             "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contactEmail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultLanguage": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}$"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "InstanceSettingsPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contactEmail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessionDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "defaultLanguage": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}$"
+          },
+          "geocoderUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "InstanceSettings": {
+        "type": "object",
+        "required": [
+          "name",
+          "contactEmail",
+          "sessionDays",
+          "defaultLanguage",
+          "geocoderUrl",
+          "locked"
+        ],
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contactEmail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessionDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "defaultLanguage": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}$"
+          },
+          "geocoderUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locked": {
+            "type": "object",
+            "required": [
+              "sessionDays",
+              "geocoderUrl"
+            ],
+            "properties": {
+              "sessionDays": {
+                "type": "boolean"
+              },
+              "geocoderUrl": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -989,6 +1400,25 @@
           "newPassword": {
             "type": "string",
             "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      },
+      "Place": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -1831,6 +2261,83 @@
         }
       }
     },
+    "/api/v1/places/reverse": {
+      "get": {
+        "summary": "Place name of a position, from the reverse geocoder of the instance",
+        "tags": [
+          "observations"
+        ],
+        "description": "The name is null when the instance has no geocoder, or when it found nothing. Observations get the same name when they are saved.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "in": "query",
+            "name": "latitude",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "in": "query",
+            "name": "longitude",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}$"
+            },
+            "in": "query",
+            "name": "lang",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Place"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/observations": {
       "post": {
         "summary": "Check off a species by hand",
@@ -2274,6 +2781,206 @@
             }
           },
           "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/overview": {
+      "get": {
+        "summary": "Figures of the instance, the newest accounts and the versions in use",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reference": {
+      "get": {
+        "summary": "The reference data in use and the history of its imports",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReference"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/instance": {
+      "get": {
+        "summary": "Instance settings",
+        "tags": [
+          "admin"
+        ],
+        "description": "Settings fixed by an environment variable are marked `locked`.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change instance settings",
+        "tags": [
+          "admin"
+        ],
+        "description": "An empty name, contact email or geocoder address clears it. A setting fixed by an environment variable cannot be changed (`locked`).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstanceSettingsPatch"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "Default Response",
             "content": {
               "application/json": {

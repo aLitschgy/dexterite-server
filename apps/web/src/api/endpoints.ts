@@ -2,6 +2,8 @@
 // One function per API route, typed with the domain package.
 import type {
   AccountExport,
+  AdminOverview,
+  AdminReference,
   AdminUserList,
   AdminUserQuery,
   Credentials,
@@ -12,11 +14,14 @@ import type {
   Invitation,
   InvitationInput,
   InvitationPreview,
+  InstanceSettings,
+  InstanceSettingsPatch,
   Observation,
   ObservationInput,
   ObservationList,
   ObservationPatch,
   PasswordChange,
+  Place,
   SignUp,
   TaxonDetail,
   TaxonSearchResult,
@@ -63,6 +68,18 @@ export const api = {
     request<Observation>(`/observations/${id}`, { method: 'PATCH', body, query: { lang } }),
   deleteObservation: (id: string) => request<null>(`/observations/${id}`, { method: 'DELETE' }),
 
+  placeName: (
+    location: { latitude: number; longitude: number },
+    lang: Lang,
+    signal?: AbortSignal,
+  ) => request<Place>('/places/reverse', { query: { ...location, lang }, signal }),
+
+  adminOverview: (signal?: AbortSignal) => request<AdminOverview>('/admin/overview', { signal }),
+  adminReference: (signal?: AbortSignal) => request<AdminReference>('/admin/reference', { signal }),
+  instanceSettings: (signal?: AbortSignal) =>
+    request<InstanceSettings>('/admin/instance', { signal }),
+  updateInstanceSettings: (body: InstanceSettingsPatch) =>
+    request<InstanceSettings>('/admin/instance', { method: 'PATCH', body }),
   adminUsers: (query: AdminUserQuery, signal?: AbortSignal) =>
     request<AdminUserList>('/admin/users', { query: { ...query }, signal }),
   invitations: (status: 'active' | 'all', signal?: AbortSignal) =>

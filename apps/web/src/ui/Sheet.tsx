@@ -10,11 +10,17 @@ export function Sheet({
   isOpen,
   onOpenChange,
   title,
+  header,
+  className,
   children,
 }: {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The accessible name of the dialog; shown unless `header` replaces it. */
   title: string;
+  /** Shown in place of the title, which stays for screen readers. */
+  header?: ReactNode;
+  className?: string;
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
   const { t } = useTranslation();
@@ -25,15 +31,24 @@ export function Sheet({
       onOpenChange={onOpenChange}
       isDismissable
     >
-      <Modal className="sheet">
+      <Modal className={['sheet', className ?? ''].join(' ')}>
         <Dialog className="sheet__dialog">
           {({ close }) => (
             <>
               <div className="sheet__header">
-                <Heading slot="title" className="sheet__title">
+                <Heading
+                  slot="title"
+                  className={header === undefined ? 'sheet__title' : 'visually-hidden'}
+                >
                   {title}
                 </Heading>
-                <IconButton icon={X} label={t('common.close')} onPress={close} />
+                {header}
+                <IconButton
+                  icon={X}
+                  label={t('common.close')}
+                  onPress={close}
+                  className="sheet__close"
+                />
               </div>
               <div className="sheet__body">
                 {typeof children === 'function' ? children(close) : children}

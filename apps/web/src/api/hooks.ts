@@ -4,6 +4,8 @@ import {
   type AdminUserQuery,
   type DexQuery,
   type Instance,
+  type InstanceSettingsPatch,
+  type Location,
   type Observation,
   type ObservationInput,
   SEARCH_QUERY_MIN_LENGTH,
@@ -33,6 +35,11 @@ export const keys = {
   invitation: (token: string) => ['invitation', token] as const,
   adminUsers: (query: AdminUserQuery) => ['admin', 'users', query] as const,
   invitations: (status: 'active' | 'all') => ['admin', 'invitations', status] as const,
+  place: (latitude: number, longitude: number, lang: string) =>
+    ['place', latitude, longitude, lang] as const,
+  adminOverview: ['admin', 'overview'] as const,
+  adminReference: ['admin', 'reference'] as const,
+  instanceSettings: ['admin', 'instance'] as const,
 };
 
 /** Every query that depends on the user's observations. */
@@ -255,5 +262,56 @@ export function useRevokeInvitation() {
   return useMutation({
     mutationFn: api.revokeInvitation,
     onSuccess: () => client.invalidateQueries({ queryKey: ['admin', 'invitations'] }),
+  });
+}
+
+/** The place name of a position from the geocoder of the instance (null without one). */
+export function usePlaceName(location: Location | null) {
+  const lang = useLanguage();
+  // Rounded: about 10 m, so that small moves of the marker reuse the answer.
+  const latitude = location ? Number(location.latitude.toFixed(4)) : 0;
+  const longitude = location ? Number(location.longitude.toFixed(4)) : 0;
+  return useQuery({
+    queryKey: keys.place(latitude, longitude, lang),
+    queryFn: async ({ signal }) =>
+      (await api.placeName({ latitude, longitude }, lang, signal)).name,
+    enabled: location !== null,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+export function useAdminOverview() {
+  return useQuery({
+    queryKey: keys.adminOverview,
+    queryFn: ({ signal }) => api.adminOverview(signal),
+  });
+}
+
+export function useAdminReference() {
+  return useQuery({
+    queryKey: keys.adminReference,
+    queryFn: ({ signal }) => api.adminReference(signal),
+  });
+}
+
+export function useInstanceSettings() {
+  return useQuery({
+    queryKey: keys.instanceSettings,
+    queryFn: ({ signal }) => api.instanceSettings(signal),
+  });
+}
+
+export function useUpdateInstanceSettings() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: InstanceSettingsPatch) => api.updateInstanceSettings(patch),
+    onSuccess: (settings) => {
+      client.setQueryData(keys.instanceSettings, settings);
+      return Promise.all([
+        client.invalidateQueries({ queryKey: keys.instance }),
+        client.invalidateQueries({ queryKey: keys.adminOverview }),
+      ]);
+    },
   });
 }

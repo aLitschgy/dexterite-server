@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { readFileSync } from 'node:fs';
 import { type LanguageCode, parseLanguages } from '@dexterite/domain';
 
 export interface Config {
@@ -9,8 +10,18 @@ export interface Config {
   databaseUrl: string;
   /** Apply pending database migrations when the server starts. */
   migrateOnStart: boolean;
-  /** Days without activity after which a session expires. */
-  sessionDays: number;
+  /**
+   * Days without activity after which a session expires, when fixed by DEXTERITE_SESSION_DAYS;
+   * null lets the administration choose (30 days by default).
+   */
+  sessionDays: number | null;
+  /**
+   * Base address of a Photon-compatible reverse geocoder, when fixed by DEXTERITE_GEOCODER_URL;
+   * null lets the administration set one (or none).
+   */
+  geocoderUrl: string | null;
+  /** Version of the server, from DEXTERITE_VERSION (set by the image build) or package.json. */
+  version: string;
   /** Send the session cookie over HTTPS only. Browsers also accept it on http://localhost. */
   secureCookies: boolean;
   /** Trust X-Forwarded-* headers (behind a reverse proxy such as Traefik). */
@@ -24,13 +35,38 @@ function parseBoolean(name: string, value: string | undefined, fallback: boolean
   throw new Error(`Invalid ${name}: "${value}" (expected true or false)`);
 }
 
-function parsePositiveInteger(name: string, value: string | undefined, fallback: number): number {
-  if (value === undefined || value === '') return fallback;
+function parsePositiveInteger(name: string, value: string | undefined, max: number): number | null {
+  if (value === undefined || value === '') return null;
   const number = Number(value);
-  if (!Number.isInteger(number) || number < 1) {
-    throw new Error(`Invalid ${name}: "${value}" (expected a positive integer)`);
+  if (!Number.isInteger(number) || number < 1 || number > max) {
+    throw new Error(`Invalid ${name}: "${value}" (expected an integer from 1 to ${String(max)})`);
   }
   return number;
+}
+
+function parseHttpUrl(name: string, value: string | undefined): string | null {
+  if (value === undefined || value.trim() === '') return null;
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    throw new Error(`Invalid ${name}: "${value}" (expected an http or https address)`);
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error(`Invalid ${name}: "${value}" (expected an http or https address)`);
+  }
+  return url.toString().replace(/\/$/, '');
+}
+
+/** The version in apps/api/package.json (next to both src/ and dist/). */
+function packageVersion(): string {
+  try {
+    const file = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+    const { version } = JSON.parse(file) as { version?: unknown };
+    return typeof version === 'string' ? version : '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
 }
 
 /** Reads the configuration from environment variables; throws on invalid values. */
@@ -54,7 +90,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       env.DEXTERITE_MIGRATE_ON_START,
       true,
     ),
-    sessionDays: parsePositiveInteger('DEXTERITE_SESSION_DAYS', env.DEXTERITE_SESSION_DAYS, 30),
+    sessionDays: parsePositiveInteger('DEXTERITE_SESSION_DAYS', env.DEXTERITE_SESSION_DAYS, 365),
+    geocoderUrl: parseHttpUrl('DEXTERITE_GEOCODER_URL', env.DEXTERITE_GEOCODER_URL),
+    version: env.DEXTERITE_VERSION?.trim() || packageVersion(),
     secureCookies: parseBoolean('DEXTERITE_SECURE_COOKIES', env.DEXTERITE_SECURE_COOKIES, true),
     trustProxy: parseBoolean('DEXTERITE_TRUST_PROXY', env.DEXTERITE_TRUST_PROXY, false),
   };

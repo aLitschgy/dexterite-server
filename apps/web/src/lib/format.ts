@@ -57,3 +57,26 @@ export function formatRelative(iso: string, language: string, now = new Date()):
   if (Math.abs(diff) < DAY_MS) return format.format(Math.round(diff / HOUR_MS), 'hour');
   return format.format(Math.round(diff / DAY_MS), 'day');
 }
+
+/** "±30 m", "±1 km": the precision of a location. */
+export function formatPrecision(metres: number, language: string): string {
+  const km = metres >= 1000;
+  const value = new Intl.NumberFormat(language, {
+    style: 'unit',
+    unit: km ? 'kilometer' : 'meter',
+    maximumFractionDigits: km ? 1 : 0,
+  }).format(km ? metres / 1000 : metres);
+  return `±${value}`;
+}
+
+/** Parts of a date for a date box: "01", "May", and "2026 · 08:15". */
+export function dateParts(iso: string, language: string) {
+  const date = new Date(iso);
+  return {
+    day: new Intl.DateTimeFormat(language, { day: '2-digit' }).format(date),
+    month: new Intl.DateTimeFormat(language, { month: 'short' }).format(date).replace('.', ''),
+    yearTime: `${String(date.getFullYear())} · ${new Intl.DateTimeFormat(language, {
+      timeStyle: 'short',
+    }).format(date)}`,
+  };
+}
