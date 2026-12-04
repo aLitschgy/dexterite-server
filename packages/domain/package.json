@@ -1,6 +1,6 @@
 {
   "name": "@dexterite/domain",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Types and validation rules shared by the Dextérité API and webapp",
   "license": "AGPL-3.0-only",

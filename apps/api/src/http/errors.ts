@@ -2,6 +2,7 @@
 // One error format for the whole API: `ApiError` of the domain package.
 import type { ApiError, Issue } from '@dexterite/domain';
 import type { FastifyError, FastifyInstance } from 'fastify';
+import { isWebappRoute } from './webapp.ts';
 
 /** An error the client can act on, with a stable code. Services throw it. */
 export class HttpError extends Error {
@@ -38,7 +39,8 @@ function validationIssues(error: FastifyError): Issue[] {
   return issues;
 }
 
-export function registerErrorHandling(app: FastifyInstance): void {
+/** `webapp`: the built webapp is served, so its pages fall back to index.html. */
+export function registerErrorHandling(app: FastifyInstance, { webapp = false } = {}): void {
   app.setErrorHandler<FastifyError | HttpError>((error, request, reply) => {
     let body: ApiError;
     let status: number;
@@ -65,9 +67,12 @@ export function registerErrorHandling(app: FastifyInstance): void {
     return reply.status(status).send(body);
   });
 
-  app.setNotFoundHandler((request, reply) =>
-    reply
+  app.setNotFoundHandler((request, reply) => {
+    if (webapp && isWebappRoute(request)) {
+      return reply.header('cache-control', 'no-cache').sendFile('index.html');
+    }
+    return reply
       .status(404)
-      .send({ error: 'notFound', message: `Route ${request.method} ${request.url} not found` }),
-  );
+      .send({ error: 'notFound', message: `Route ${request.method} ${request.url} not found` });
+  });
 }

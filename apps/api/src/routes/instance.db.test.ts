@@ -7,6 +7,7 @@ import type {
   Observation,
 } from '@dexterite/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { packageVersion } from '../config.ts';
 import { createTestApp, MAJOR, type TestApp, type TestClient } from '../../test/app.ts';
 import type { Fetch } from '../services/geocoder.ts';
 
@@ -88,7 +89,7 @@ describe('instance settings', () => {
       name: 'Les naturalistes du Val',
       contactEmail: 'admin@example.org',
       defaultLanguage: 'fr',
-      version: '0.0.0',
+      version: packageVersion(),
     });
   });
 
@@ -180,7 +181,7 @@ describe('overview and reference data', () => {
     expect(overview.observations).toEqual({ total: 1, thisMonth: 1 });
     expect(overview.recentUsers.map((u) => u.email)).toHaveLength(3);
     expect(overview.version).toEqual({
-      app: '0.0.0',
+      app: packageVersion(),
       api: 'v1',
       database: '0004_instance_settings',
       referenceFormat: 1,
