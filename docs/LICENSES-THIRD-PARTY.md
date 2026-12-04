@@ -38,12 +38,12 @@ under MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BlueOak-1.0.0, MPL-2.0, 
 The published images are built on these bases. Each base image carries its own packages and
 their licenses (Alpine and Debian packages).
 
-| Name                        | Version | License                               | URL                                       | Usage                                      |
-| --------------------------- | ------- | ------------------------------------- | ----------------------------------------- | ------------------------------------------ |
-| Node.js (`node:24-alpine`)  | 24      | MIT (Node.js), image MIT              | https://github.com/nodejs/docker-node     | Base of the `alitschgy/dexterite` image    |
-| PostGIS (`postgis/postgis`) | 18-3.7  | GPL-2.0-or-later (PostGIS), image MIT | https://github.com/postgis/docker-postgis | Base of the `alitschgy/dexterite-db` image |
-| PostgreSQL                  | 18      | PostgreSQL                            | https://www.postgresql.org                | Database (`alitschgy/dexterite-db`)        |
-| pgvector                    | 0.8.7   | PostgreSQL                            | https://github.com/pgvector/pgvector      | Vector search (`alitschgy/dexterite-db`)   |
+| Name                                | Version | License                       | URL                                        | Usage                                                  |
+| ----------------------------------- | ------- | ----------------------------- | ------------------------------------------ | ------------------------------------------------------ |
+| Node.js (`node:24-alpine`)          | 24      | MIT (Node.js), image MIT      | https://github.com/nodejs/docker-node      | Base of the `alitschgy/dexterite` image                |
+| PostgreSQL (`postgres:18-trixie`)   | 18      | PostgreSQL License, image MIT | https://github.com/docker-library/postgres | Base of the `alitschgy/dexterite-db` image             |
+| PostGIS (PostgreSQL apt repository) | 3.7.0   | GPL-2.0-or-later              | https://postgis.net                        | Geography types and queries (`alitschgy/dexterite-db`) |
+| pgvector                            | 0.8.7   | PostgreSQL                    | https://github.com/pgvector/pgvector       | Vector search (`alitschgy/dexterite-db`)               |
 
 ## Development dependencies
 
