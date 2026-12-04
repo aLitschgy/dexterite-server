@@ -353,7 +353,6 @@ export function SettingsPage() {
         <div className="settings-row">
           <ServerChip />
         </div>
-        <p className="faint settings-row">{t('server.changeHint')}</p>
       </SettingsGroup>
 
       <SettingsGroup title={t('settings.account')}>

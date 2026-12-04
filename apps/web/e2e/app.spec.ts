@@ -79,9 +79,9 @@ test('shows the features that are not ready as coming soon', async ({ page }) =>
   await page.keyboard.press('Escape');
 
   await page.goto('/settings');
-  await expect(page.locator('[aria-disabled="true"]', { hasText: 'Change server' })).toContainText(
-    'Coming soon',
-  );
+  // The web app always uses the server it is served from: it offers no way to change it.
+  await expect(page.getByText('Connected')).toBeVisible();
+  await expect(page.getByText('Change server')).toHaveCount(0);
 });
 
 test('follows the system theme before the first paint, and keeps the chosen theme', async ({

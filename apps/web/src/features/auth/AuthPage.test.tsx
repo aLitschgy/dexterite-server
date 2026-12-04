@@ -57,15 +57,14 @@ describe('AuthPage', () => {
     expect(screen.queryByRole('link', { name: /Create/ })).toBeNull();
   });
 
-  it('shows the server, and changing it as not available yet', async () => {
+  it('shows the server, without offering to change it', async () => {
     fakeApi().on('GET /instance', { body: instance }).on('GET /account', unauthenticated);
     renderPage(<LoginPage />, { path: '/login', pattern: '/login' });
     await waitFor(() => {
       expect(screen.getByText('Connected')).toBeTruthy();
     });
-    const change = screen.getByText('Change server').closest('[aria-disabled]');
-    expect(change?.getAttribute('aria-disabled')).toBe('true');
-    expect(change?.textContent).toContain('Coming soon');
+    expect(screen.getByText(location.host)).toBeTruthy();
+    expect(screen.queryByText('Change server')).toBeNull();
   });
 });
 

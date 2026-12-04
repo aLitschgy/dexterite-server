@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The server the app talks to. On the web it is the server that serves the app: changing it
-// will come with the mobile app, so the action is shown but not available.
+// The server the app talks to. On the web it is always the server that serves the app, so it
+// cannot be changed here: choosing a server belongs to the mobile app.
 import { Server } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useInstance } from '../../api/hooks.ts';
-import { SoonBadge } from '../../ui/Soon.tsx';
 
 export function serverHost(): string {
   return typeof location === 'undefined' ? '' : location.host;
 }
 
-export function ServerChip({ showChange = true }: { showChange?: boolean }) {
+export function ServerChip() {
   const { t } = useTranslation();
   const instance = useInstance();
   const status = instance.isError ? 'error' : instance.isSuccess ? 'connected' : 'checking';
@@ -31,11 +30,6 @@ export function ServerChip({ showChange = true }: { showChange?: boolean }) {
             ? t('common.networkError')
             : t('common.loading')}
       </span>
-      {showChange && (
-        <span className="server-chip__change" aria-disabled="true" title={t('server.changeHint')}>
-          {t('server.change')} <SoonBadge />
-        </span>
-      )}
     </div>
   );
 }

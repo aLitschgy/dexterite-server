@@ -35,9 +35,7 @@
   },
   "server": {
     "label": "Serveur",
-    "connected": "Connecté",
-    "change": "Changer de serveur",
-    "changeHint": "L’app web utilise toujours le serveur qui la sert. Le choix du serveur viendra avec l’app mobile."
+    "connected": "Connecté"
   },
   "auth": {
     "logInTitle": "Connexion",
