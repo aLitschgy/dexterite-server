@@ -1,8 +1,9 @@
 # dexterite-server
 
 API (Fastify), webapp (React) and shared `domain` package of Dextérité, an open-source app to
-collect the animals you observe in the wild. Publishes the `app` image on GHCR and
-`openapi.json` with each release.
+collect the animals you observe in the wild. Publishes the `alitschgy/dexterite` (app) and
+`alitschgy/dexterite-db` images on Docker Hub and `openapi.json` with each release. Design and
+roadmap: [`dexterite-deploy`](https://github.com/aLitschgy/dexterite-deploy/blob/main/docs/design.md).
 
 License: AGPL-3.0-only. Third-party licenses: [docs/LICENSES-THIRD-PARTY.md](docs/LICENSES-THIRD-PARTY.md).
 
@@ -19,6 +20,8 @@ License: AGPL-3.0-only. Third-party licenses: [docs/LICENSES-THIRD-PARTY.md](doc
 Node 24 and pnpm 12 (installed directly, not through corepack).
 
 ## Development
+
+Workflow, conventions and the Penpot design of the webapp: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ```sh
 pnpm install
