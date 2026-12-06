@@ -11,7 +11,7 @@ Docker Hub; the database runs on the official `postgres:18-alpine` image.
 - The database is the official `postgres:18-alpine` image: PostGIS and pgvector are no longer
   used, and `alitschgy/dexterite-db` is no longer published. Observation locations are stored
   as latitude and longitude columns. An instance created with 0.1.0 must start from an empty
-  database, or convert its own (see the upgrade notes of `dexterite-deploy`).
+  database (`docker compose down -v` deletes it), then import the reference data again.
 
 ## [0.1.0] - 2026-12-04
 
