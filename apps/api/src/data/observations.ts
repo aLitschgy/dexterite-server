@@ -10,7 +10,7 @@ import type {
   ObservationMethod,
 } from '@dexterite/domain';
 import { sql } from 'kysely';
-import { type Db, geographyPoint } from '../db/database.ts';
+import type { Db } from '../db/database.ts';
 import { commonNameSql, SUMMARY_COLUMNS, toTaxonSummary } from './taxa.ts';
 
 /** Fields written by a create or an update. `location` null clears it. */
@@ -34,8 +34,8 @@ function selectObservations(db: Db, lang: LanguageCode) {
       'o.id as observation_id',
       'o.user_id',
       'o.observed_at',
-      sql<number | null>`ST_Y(o.location::geometry)`.as('latitude'),
-      sql<number | null>`ST_X(o.location::geometry)`.as('longitude'),
+      'o.latitude',
+      'o.longitude',
       'o.location_precision',
       'o.method',
       'o.notes',
@@ -71,9 +71,8 @@ function writtenColumns(values: ObservationValues) {
   return {
     taxon_id: values.taxonId,
     observed_at: values.observedAt,
-    location: values.location
-      ? geographyPoint(values.location.longitude, values.location.latitude)
-      : null,
+    latitude: values.location?.latitude ?? null,
+    longitude: values.location?.longitude ?? null,
     location_precision: values.locationPrecision,
     notes: values.notes,
     place_name: values.location ? values.placeName : null,
@@ -197,11 +196,12 @@ export async function findDex(
   }
   if (filters.bbox !== undefined) {
     const { west, south, east, north } = filters.bbox;
-    // A longitude/latitude rectangle, as on the map (a geography envelope would follow great
-    // circles instead).
-    query = query.where(
-      sql<boolean>`ST_Intersects(o.location::geometry, ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326))`,
-    );
+    // A longitude/latitude rectangle, as on the map; west < east (see `parseBoundingBox`).
+    query = query
+      .where('o.longitude', '>=', west)
+      .where('o.longitude', '<=', east)
+      .where('o.latitude', '>=', south)
+      .where('o.latitude', '<=', north);
   }
   const rows = await query
     .orderBy(sql`max(o.observed_at)`, 'desc')

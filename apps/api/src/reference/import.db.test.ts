@@ -125,26 +125,14 @@ describe('importBundle', () => {
     expect(release.manifest).toMatchObject({ format: 'dexterite-reference' });
   });
 
-  it('is idempotent and keeps taxon ids and embeddings', async () => {
+  it('is idempotent and keeps taxon ids', async () => {
     await load(woodpeckers());
-    const embedding = `[${Array.from({ length: 768 }, () => '0.5').join(',')}]`;
-    await test.db
-      .updateTable('taxon')
-      .set({ text_embedding: embedding })
-      .where('gbif_key', '=', MAJOR)
-      .execute();
     const before = await taxa();
 
     const summary = await load(woodpeckers());
     expect(summary.taxa).toEqual({ inserted: 0, updated: 0, deactivated: 0, deleted: 0, kept: 0 });
     expect(await taxa()).toEqual(before);
     expect(await names()).toHaveLength(4);
-    const kept = await test.db
-      .selectFrom('taxon')
-      .select('text_embedding')
-      .where('gbif_key', '=', MAJOR)
-      .executeTakeFirstOrThrow();
-    expect(kept.text_embedding).not.toBeNull();
   });
 
   it('applies a new version: updates, removals and observed taxa', async () => {

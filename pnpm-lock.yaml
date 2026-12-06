@@ -87,9 +87,6 @@ importers:
       '@types/pg-copy-streams':
         specifier: 1.2.5
         version: 1.2.5
-      testcontainers:
-        specifier: 12.2.2
-        version: 12.2.2(bare-buffer@3.7.4)
 
   apps/web:
     dependencies:

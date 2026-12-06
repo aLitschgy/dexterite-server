@@ -58,12 +58,4 @@ jobs:
           build-args: VERSION=ci
           cache-from: type=gha,scope=app
           cache-to: type=gha,mode=max,scope=app
-      - name: Build the db image
-        uses: docker/build-push-action@v6
-        with:
-          context: docker/db
-          load: true
-          tags: alitschgy/dexterite-db:ci
-          cache-from: type=gha,scope=db
-          cache-to: type=gha,mode=max,scope=db
-      - run: scripts/smoke-image.sh alitschgy/dexterite:ci alitschgy/dexterite-db:ci ci
+      - run: scripts/smoke-image.sh alitschgy/dexterite:ci ci

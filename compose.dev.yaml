@@ -3,8 +3,7 @@
 # DATABASE_URL=postgres://dexterite:dexterite@localhost:5432/dexterite (port: DEXTERITE_DB_PORT)
 services:
   db:
-    build: docker/db
-    image: dexterite-db:dev
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: dexterite
       POSTGRES_PASSWORD: dexterite

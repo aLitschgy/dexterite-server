@@ -33,8 +33,6 @@ export interface TaxonTable {
   display_group: DisplayGroup | null;
   iucn_status: IucnStatus | null;
   photo_observations: ColumnType<number, number | undefined, number>;
-  /** pgvector literal, e.g. "[0.1,0.2,...]". */
-  text_embedding: string | null;
   /** false: absent from the last reference bundle, kept because it is observed. */
   active: ColumnType<boolean, boolean | undefined, boolean>;
 }
@@ -108,8 +106,9 @@ export interface ObservationTable {
   user_id: string;
   taxon_id: number;
   observed_at: ColumnType<Date, Date | string, Date | string>;
-  /** PostGIS geography: write it with `geographyPoint()`, read it with ST_X / ST_Y. */
-  location: ColumnType<unknown, unknown, unknown> | null;
+  /** WGS 84 degrees; both null or both set. */
+  latitude: number | null;
+  longitude: number | null;
   location_precision: number | null;
   method: ColumnType<ObservationMethod, ObservationMethod | undefined, ObservationMethod>;
   notes: string | null;

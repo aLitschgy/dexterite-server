@@ -1,8 +1,17 @@
 # Changelog
 
 Versions follow [semantic versioning](https://semver.org); the public API (`openapi.json`)
-follows the version of this repository. Images: `alitschgy/dexterite` (API and webapp) and
-`alitschgy/dexterite-db` (PostgreSQL with PostGIS and pgvector), on Docker Hub.
+follows the version of this repository. Image: `alitschgy/dexterite` (API and webapp), on
+Docker Hub; the database runs on the official `postgres:18-alpine` image.
+
+## [Unreleased]
+
+### Changed
+
+- The database is the official `postgres:18-alpine` image: PostGIS and pgvector are no longer
+  used, and `alitschgy/dexterite-db` is no longer published. Observation locations are stored
+  as latitude and longitude columns. An instance created with 0.1.0 must start from an empty
+  database, or convert its own (see the upgrade notes of `dexterite-deploy`).
 
 ## [0.1.0] - 2026-12-04
 

@@ -1,12 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-only
-# Starts the `db` and `app` images side by side and checks that the server migrates the
-# database, serves the webapp and answers the API.
-#   scripts/smoke-image.sh alitschgy/dexterite:dev alitschgy/dexterite-db:dev [expected version]
+# Starts the app image next to PostgreSQL (the official image, DB_IMAGE to override) and
+# checks that the server migrates the database, serves the webapp and answers the API.
+#   scripts/smoke-image.sh alitschgy/dexterite:dev [expected version]
 set -eu
 APP_IMAGE=$1
-DB_IMAGE=$2
-VERSION=${3:-}
+VERSION=${2:-}
+DB_IMAGE=${DB_IMAGE:-postgres:18-alpine}
 NAME=dexterite-smoke-$$
 PORT=${SMOKE_PORT:-3999}
 

@@ -3,11 +3,10 @@ import { type Kysely, sql } from 'kysely';
 
 // Initial schema: reference taxa and names, accounts, sessions, manual observations.
 // Photos, identifications, taxon media and the geographic prior come in phase 2.
+// Only extensions shipped with the official PostgreSQL image (contrib modules) are used.
 
 export async function up(db: Kysely<unknown>): Promise<void> {
   await sql`
-    CREATE EXTENSION IF NOT EXISTS postgis;
-    CREATE EXTENSION IF NOT EXISTS vector;
     CREATE EXTENSION IF NOT EXISTS pg_trgm;
     CREATE EXTENSION IF NOT EXISTS unaccent;
     CREATE EXTENSION IF NOT EXISTS citext;
@@ -40,7 +39,6 @@ export async function up(db: Kysely<unknown>): Promise<void> {
         'other_invertebrates', 'reptiles')),
       iucn_status text CHECK (iucn_status IN ('EX', 'EW', 'CR', 'EN', 'VU', 'NT', 'LC', 'DD', 'NE')),
       photo_observations integer NOT NULL DEFAULT 0 CHECK (photo_observations >= 0),
-      text_embedding vector(768),
       CHECK ((rank = 'kingdom') = (parent_id IS NULL))
     );
     CREATE INDEX taxon_parent_id_idx ON taxon (parent_id);
@@ -92,18 +90,21 @@ export async function up(db: Kysely<unknown>): Promise<void> {
       user_id uuid NOT NULL REFERENCES app_user (id) ON DELETE CASCADE,
       taxon_id integer NOT NULL REFERENCES taxon (id),
       observed_at timestamptz NOT NULL,
-      location geography (Point, 4326),
+      -- WGS 84, in degrees.
+      latitude double precision CHECK (latitude BETWEEN -90 AND 90),
+      longitude double precision CHECK (longitude BETWEEN -180 AND 180),
       -- Radius of uncertainty of the location, in metres.
       location_precision integer CHECK (location_precision > 0),
       method text NOT NULL DEFAULT 'manual' CHECK (method IN ('manual', 'photo')),
       notes text,
       created_at timestamptz NOT NULL DEFAULT now(),
       updated_at timestamptz NOT NULL DEFAULT now(),
-      CHECK (location IS NOT NULL OR location_precision IS NULL)
+      CONSTRAINT observation_location_check CHECK ((latitude IS NULL) = (longitude IS NULL)),
+      CONSTRAINT observation_location_precision_location_check
+        CHECK (latitude IS NOT NULL OR location_precision IS NULL)
     );
     CREATE INDEX observation_user_taxon_idx ON observation (user_id, taxon_id);
     CREATE INDEX observation_user_observed_at_idx ON observation (user_id, observed_at);
-    CREATE INDEX observation_location_idx ON observation USING gist (location);
     CREATE TRIGGER observation_updated_at BEFORE UPDATE ON observation
       FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
