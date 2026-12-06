@@ -3,10 +3,20 @@
   "extends": ["config:recommended"],
   "packageRules": [
     {
+      "description": "pnpm refuses packages published less than a day ago (minimumReleaseAge): wait as long before proposing them.",
+      "matchManagers": ["npm"],
+      "minimumReleaseAge": "1 day"
+    },
+    {
       "description": "One pull request for every minor and patch update of the npm dependencies; major updates keep their own.",
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "npm minor and patch updates"
+    },
+    {
+      "description": "Minor and patch updates are merged automatically once the CI passes; major updates wait for a review.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
     }
   ]
 }
