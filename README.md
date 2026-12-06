@@ -1,8 +1,8 @@
 # dexterite-server
 
 API (Fastify), webapp (React) and shared `domain` package of Dextérité, an open-source app to
-collect the animals you observe in the wild. Publishes the `alitschgy/dexterite` (app) and
-`alitschgy/dexterite-db` images on Docker Hub and `openapi.json` with each release. Design and
+collect the animals you observe in the wild. Publishes the `alitschgy/dexterite` image on Docker Hub
+and `openapi.json` with each release. Design and
 roadmap: [`dexterite-deploy`](https://github.com/aLitschgy/dexterite-deploy/blob/main/docs/design.md).
 
 License: AGPL-3.0-only. Third-party licenses: [docs/LICENSES-THIRD-PARTY.md](docs/LICENSES-THIRD-PARTY.md).
@@ -25,7 +25,7 @@ Workflow, conventions and the Penpot design of the webapp: [docs/DEVELOPMENT.md]
 
 ```sh
 pnpm install
-docker compose -f compose.dev.yaml up -d --wait   # PostgreSQL + PostGIS + pgvector on :5432
+docker compose -f compose.dev.yaml up -d --wait   # PostgreSQL on :5432
 export DATABASE_URL=postgres://dexterite:dexterite@localhost:5432/dexterite
 pnpm --filter @dexterite/api dev   # API on http://localhost:3000, runs the TypeScript sources
 pnpm --filter @dexterite/web dev   # webapp on http://localhost:5173, proxies /api to the API
@@ -44,7 +44,8 @@ by the dev server, Vite and Vitest; builds use the compiled `dist/` output.
 
 ## Database
 
-PostgreSQL 18 with PostGIS and pgvector: the image is built from [`docker/db`](docker/db).
+PostgreSQL 18, the official `postgres:18-alpine` image as is: only extensions shipped with it
+(`pg_trgm`, `unaccent`, `citext`). Locations are stored as latitude and longitude columns.
 Migrations live in `apps/api/src/db/migrations/` (one file per migration, listed in `index.ts`,
 never renamed once released) and the Kysely table types in `apps/api/src/db/schema.ts`; a test
 checks that both describe the same columns.
@@ -77,21 +78,17 @@ embeddings are kept across imports. Each import is recorded in `reference_releas
 
 ## Docker images
 
-Each tag `vX.Y.Z` publishes two images on Docker Hub, for `linux/amd64` and `linux/arm64`
-(`.github/workflows/release.yml`), and creates the GitHub release with `openapi.json`:
-
-| Image                    | Content                                                              |
-| ------------------------ | -------------------------------------------------------------------- |
-| `alitschgy/dexterite`    | The API, which also serves the built webapp under `/` (`Dockerfile`) |
-| `alitschgy/dexterite-db` | PostgreSQL 18 with PostGIS and pgvector (`docker/db/Dockerfile`)     |
+Each tag `vX.Y.Z` publishes the `alitschgy/dexterite` image on Docker Hub, for `linux/amd64`
+and `linux/arm64` (`.github/workflows/release.yml`), and creates the GitHub release with
+`openapi.json`. The image holds the API, which also serves the built webapp under `/`
+(`Dockerfile`); the database runs on the official `postgres:18-alpine` image.
 
 Tags: `0.1.0`, `0.1` (and `1` from version 1). The deployment (compose file, Traefik, backups,
-upgrades) lives in the `dexterite-deploy` repository. To build and test the images locally:
+upgrades) lives in the `dexterite-deploy` repository. To build and test the image locally:
 
 ```sh
 docker build --build-arg VERSION=0.1.0 -t alitschgy/dexterite:dev .
-docker build -t alitschgy/dexterite-db:dev docker/db
-scripts/smoke-image.sh alitschgy/dexterite:dev alitschgy/dexterite-db:dev 0.1.0
+scripts/smoke-image.sh alitschgy/dexterite:dev 0.1.0
 ```
 
 To release: set the version in the four `package.json` files, add its section to

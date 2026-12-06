@@ -11,7 +11,6 @@ import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestDatabase, type TestDatabase } from '../../test/database.ts';
 import type { Db } from './database.ts';
-import { geographyPoint } from './database.ts';
 import { migrateDown, migrateToLatest } from './migrate.ts';
 import { migrations } from './migrations/index.ts';
 import type { Database } from './schema.ts';
@@ -30,7 +29,6 @@ const COLUMNS: { [T in keyof Database]: Record<keyof Database[T], true> } = {
     display_group: true,
     iucn_status: true,
     photo_observations: true,
-    text_embedding: true,
     active: true,
   },
   taxon_name: {
@@ -86,7 +84,8 @@ const COLUMNS: { [T in keyof Database]: Record<keyof Database[T], true> } = {
     user_id: true,
     taxon_id: true,
     observed_at: true,
-    location: true,
+    latitude: true,
+    longitude: true,
     location_precision: true,
     method: true,
     notes: true,
@@ -228,7 +227,7 @@ describe('schema', () => {
   it('has the extensions it needs', async () => {
     const { rows } = await sql<{ extname: string }>`SELECT extname FROM pg_extension`.execute(db);
     expect(rows.map((row) => row.extname)).toEqual(
-      expect.arrayContaining(['postgis', 'vector', 'pg_trgm', 'unaccent', 'citext']),
+      expect.arrayContaining(['pg_trgm', 'unaccent', 'citext']),
     );
   });
 
@@ -294,7 +293,8 @@ describe('schema', () => {
           user_id: user,
           taxon_id: species,
           observed_at: '2026-05-01T08:00:00Z',
-          location: geographyPoint(7.75, 48.58),
+          latitude: 48.58,
+          longitude: 7.75,
           location_precision: 50,
         },
         { user_id: user, taxon_id: species, observed_at: '2026-04-12T10:30:00Z' },
@@ -303,12 +303,9 @@ describe('schema', () => {
 
     const located = await db
       .selectFrom('observation')
-      .select([
-        sql<number>`ST_X(location::geometry)`.as('longitude'),
-        sql<number>`ST_Y(location::geometry)`.as('latitude'),
-      ])
+      .select(['longitude', 'latitude'])
       .where('user_id', '=', user)
-      .where('location', 'is not', null)
+      .where('latitude', 'is not', null)
       .executeTakeFirstOrThrow();
     expect(located).toEqual({ longitude: 7.75, latitude: 48.58 });
 
@@ -322,6 +319,24 @@ describe('schema', () => {
         observation_count: 2,
       },
     ]);
+  });
+
+  it('rejects half a location and coordinates out of range', async () => {
+    const user = await insertUser('coordinates@example.org');
+    const observation = { user_id: user, taxon_id: species, observed_at: new Date() };
+    for (const location of [
+      { latitude: 48.58 },
+      { longitude: 7.75 },
+      { latitude: 91, longitude: 7.75 },
+      { latitude: 48.58, longitude: -180.5 },
+    ]) {
+      await expect(
+        db
+          .insertInto('observation')
+          .values({ ...observation, ...location })
+          .execute(),
+      ).rejects.toThrow(/check constraint/);
+    }
   });
 
   it('rejects a location precision without a location', async () => {
