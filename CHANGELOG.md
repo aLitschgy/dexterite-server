@@ -4,7 +4,7 @@ Versions follow [semantic versioning](https://semver.org); the public API (`open
 follows the version of this repository. Image: `alitschgy/dexterite` (API and webapp), on
 Docker Hub; the database runs on the official `postgres:18-alpine` image.
 
-## [Unreleased]
+## [0.1.1] - 2026-12-06
 
 ### Changed
 
