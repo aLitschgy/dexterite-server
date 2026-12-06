@@ -3,7 +3,7 @@
   "info": {
     "title": "Dextérité API",
     "description": "Accounts, invitations, species search, observations and dex of a Dextérité instance.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "license": {
       "name": "AGPL-3.0-only",
       "identifier": "AGPL-3.0-only"
