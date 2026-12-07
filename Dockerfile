@@ -5,7 +5,7 @@
 # (native modules such as Argon2) are installed for the target platform.
 ARG PNPM_VERSION=12.26.0
 
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 ARG PNPM_VERSION
 RUN npm install --global "pnpm@${PNPM_VERSION}"
 WORKDIR /src
@@ -22,7 +22,7 @@ RUN pnpm --filter @dexterite/domain build \
     && pnpm --filter @dexterite/api build \
     && pnpm --filter @dexterite/web build
 
-FROM node:24-alpine AS deps
+FROM node:26-alpine AS deps
 ARG PNPM_VERSION
 RUN npm install --global "pnpm@${PNPM_VERSION}"
 WORKDIR /src
@@ -31,7 +31,7 @@ COPY apps/api/package.json apps/api/
 COPY packages/domain/package.json packages/domain/
 RUN pnpm install --frozen-lockfile --prod --filter "@dexterite/api..."
 
-FROM node:24-alpine
+FROM node:26-alpine
 ARG VERSION=""
 LABEL org.opencontainers.image.title="Dextérité" \
       org.opencontainers.image.description="Collect the animals you observe in the wild: API and webapp" \
