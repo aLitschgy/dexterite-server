@@ -3,7 +3,7 @@
 # DATABASE_URL=postgres://dexterite:dexterite@localhost:5432/dexterite (port: DEXTERITE_DB_PORT)
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: dexterite
       POSTGRES_PASSWORD: dexterite
