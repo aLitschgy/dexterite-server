@@ -20,6 +20,6 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "typebox": "1.4.9"
+    "typebox": "1.4.10"
   }
 }
